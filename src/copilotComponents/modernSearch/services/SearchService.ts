@@ -205,6 +205,55 @@ export function mapSearchResponse(raw: any, vertical: Vertical = 'documents'): I
   };
 }
 
+/** What the component sends to Graph, in readable form, for the "Show query" panel. */
+export interface IQueryDescription {
+  entityType: string;
+  queryString: string;
+  sort?: string;
+}
+
+export function describeQuery(props: INormalizedSearchProps, now?: Date): IQueryDescription {
+  return {
+    entityType: ENTITY_TYPES[props.vertical],
+    queryString: buildQueryString(props, { now }),
+    sort: props.vertical === 'documents' && props.sortBy === 'modified' ? 'LastModifiedTime desc' : undefined
+  };
+}
+
+function nameTokens(value: string): string[] {
+  return value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .split(/[\s.,'-]+/)
+    .filter(Boolean);
+}
+
+/**
+ * People whose display name contains every word of the author name, ignoring
+ * case and accents: "John Doe" matches "John Doe" and "John A. Doe", not
+ * "John Doerr". People without an email are left out (they can't be pinned).
+ */
+export function matchingPeople(author: string, people: ISearchResult[]): ISearchResult[] {
+  const wanted: string[] = nameTokens(author);
+  if (wanted.length === 0) {
+    return [];
+  }
+  const seen: Set<string> = new Set();
+  return people.filter((p) => {
+    const email: string | undefined = p.email?.toLowerCase();
+    if (p.kind !== 'person' || !email || seen.has(email)) {
+      return false;
+    }
+    const have: string[] = nameTokens(p.name);
+    if (!wanted.every((w) => have.indexOf(w) !== -1)) {
+      return false;
+    }
+    seen.add(email);
+    return true;
+  });
+}
+
 /** Builds a Graph $batch body asking for the medium thumbnail of each document. */
 export function buildThumbnailBatch(results: ISearchResult[]): { requests: Array<{ id: string; method: string; url: string }> } {
   return {
@@ -297,6 +346,22 @@ export class SearchService {
       })
     );
     return counts;
+  }
+
+  /** People whose name matches the author filter (see matchingPeople). Never rejects. */
+  public async findAuthors(author: string): Promise<ISearchResult[]> {
+    if (!author) {
+      return [];
+    }
+    try {
+      const response: ISearchResponse = await this.search(
+        { query: author, vertical: 'people' } as INormalizedSearchProps,
+        { from: 0, size: 10, includeRefiners: false }
+      );
+      return matchingPeople(author, response.results);
+    } catch {
+      return [];
+    }
   }
 
   /** Medium thumbnails for documents, by result id. Never rejects. */

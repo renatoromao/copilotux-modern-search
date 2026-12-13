@@ -34,6 +34,8 @@ export interface ISearchProps {
   site?: string;
   /** Person who wrote or changed the document. E.g. "Ana Silva" */
   author?: string;
+  /** Email of that person, when known: pins the author filter to one person. */
+  authorEmail?: string;
   /** Relative time range. */
   dateRange?: Exclude<DateRange, 'custom'>;
   /** Explicit range start, yyyy-mm-dd. Takes precedence over dateRange. */
@@ -53,6 +55,8 @@ export interface INormalizedSearchProps {
   fileTypes: string[];
   site: string;
   author: string;
+  /** Lower-case email or ''. When set, the author filter matches this person only. */
+  authorEmail: string;
   dateRange: DateRange;
   /** yyyy-mm-dd or '' (only meaningful when dateRange is "custom"). */
   modifiedFrom: string;

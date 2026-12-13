@@ -225,8 +225,8 @@ export function RefinerPanel(p: IRefinerPanelProps): React.ReactElement {
           <section className={styles.section}>
             <h4 className={styles.sectionTitle} id={`${p.id}-author`}>{strings.AuthorRefiner}</h4>
             <div className={styles.list} role="radiogroup" aria-labelledby={`${p.id}-author`}>
-              {option(props.author, '', strings.AnyAuthor, (v) => ({ ...props, author: v }))}
-              {authorBuckets.map((b) => option(props.author, b.key, b.key, (v) => ({ ...props, author: v }), b.count))}
+              {option(props.author, '', strings.AnyAuthor, (v) => ({ ...props, author: v, authorEmail: '' }))}
+              {authorBuckets.map((b) => option(props.author, b.key, b.key, (v) => ({ ...props, author: v, authorEmail: '' }), b.count))}
             </div>
           </section>
         </>

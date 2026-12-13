@@ -42,7 +42,7 @@ export function useThumbnails(service: SearchService, results: ISearchResult[] |
 export function useVerticalCounts(service: SearchService, props: INormalizedSearchProps, enabled: boolean): VerticalCounts {
   const [counts, setCounts] = React.useState<VerticalCounts>({});
   const key: string = enabled
-    ? JSON.stringify([props.query, props.fileTypes, props.site, props.author, props.dateRange, props.modifiedFrom, props.modifiedTo])
+    ? JSON.stringify([props.query, props.fileTypes, props.site, props.author, props.authorEmail, props.dateRange, props.modifiedFrom, props.modifiedTo])
     : '';
 
   React.useEffect(() => {
@@ -64,4 +64,34 @@ export function useVerticalCounts(service: SearchService, props: INormalizedSear
   }, [service, key]);
 
   return counts;
+}
+
+/**
+ * People sharing the author name, so the UI can say the filter is ambiguous.
+ * Only looked up while the author is a bare name (no email pinned yet).
+ */
+export function useAuthorMatches(service: SearchService, props: INormalizedSearchProps): ISearchResult[] {
+  const [matches, setMatches] = React.useState<ISearchResult[]>([]);
+  const author: string = props.vertical === 'documents' && !props.authorEmail ? props.author : '';
+
+  React.useEffect(() => {
+    setMatches([]);
+    if (!author) {
+      return undefined;
+    }
+    let cancelled: boolean = false;
+    service
+      .findAuthors(author)
+      .then((found) => {
+        if (!cancelled) {
+          setMatches(found);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [service, author]);
+
+  return matches;
 }

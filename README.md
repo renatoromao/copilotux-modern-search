@@ -25,7 +25,9 @@ Design document, test status and changes from the initial plan: [docs/design.md]
 - **Thumbnails** of documents (Graph `thumbnails`, loaded in one `$batch` call) and a **preview panel** with the embedded Office/PDF viewer (Graph `driveItem/preview`).
 - **People cards** with job title, department and office, plus **Send email**, **Chat in Teams** and **Copy email**.
 - Document actions: **Preview**, **Open** (through the Copilot host), **Copy link**, **Summarize** (sends a follow-up message to Copilot).
-- Tells Copilot what is on screen (`updateModelContextAsync`), so "summarize the second one" works.
+- **Show query:** inline and in full screen, a toggle shows exactly what was sent to Graph (entity type, KQL, sort), with a copy button, so you can check the agent's interpretation or compare it with PnP Modern Search.
+- **Ambiguous authors:** when the author name matches several people (e.g. three "John Doe"), the card says so, lists them with job title, department and office, and lets you pick one. The filter then matches that person's email (`AuthorOWSUSER`) instead of the display name (`DisplayAuthor`).
+- Tells Copilot what is on screen (`updateModelContextAsync`), including the KQL and any ambiguous author, so "summarize the second one" works and the agent can ask "which John Doe?".
 - Loading, empty and error states; retry with backoff on 429/503/504.
 - Light and dark themes (Fluent UI v9), keyboard and screen reader support, strings in en-US and pt-BR.
 
@@ -151,6 +153,7 @@ These could not be verified without a tenant and are the first things to look at
 - **SiteTitle** must be refinable and retrievable for the site refiner and site names. If it is not, site names fall back to the URL and the site refiner stays empty.
 - Graph accepts `SiteTitle` in `fields`; if a tenant rejects it, remove it from `SEARCH_FIELDS` in `SearchService.ts`.
 - **DisplayAuthor** must be refinable for the author refiner (it is in SharePoint Online by default). The property name is `AUTHOR_PROPERTY` in `kqlBuilder.ts`.
+- **AuthorOWSUSER** must be queryable for picking one of several people with the same name (it holds "email | display name | claim"). If picking a person returns nothing, change `AUTHOR_ID_PROPERTY` in `kqlBuilder.ts` (e.g. to `EditorOWSUSER` to match who last changed the file).
 - The **preview panel** embeds the URL from `driveItem/preview` in an iframe inside the Copilot iframe. If the host's content security policy blocks it, the panel shows the thumbnail and a message instead, and **Open** still works.
 - **People** search needs the `People.Read` permission approved.
 - Clipboard access inside the Copilot iframe (there is a fallback, and the card shows "Couldn't copy" if both fail).

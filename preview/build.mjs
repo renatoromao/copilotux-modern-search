@@ -1,5 +1,5 @@
 // Builds and serves the local UI preview (mock data, no SharePoint needed).
-// Usage: npm run preview            -> http://localhost:4400
+// Usage: npm run preview            -> http://localhost:4400 (PORT=4401 npm run preview for another port)
 //        node preview/build.mjs --once  -> build only
 import * as esbuild from 'esbuild';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -34,6 +34,6 @@ if (process.argv.includes('--once')) {
 } else {
   const ctx = await esbuild.context(options);
   await ctx.watch();
-  const { port } = await ctx.serve({ servedir: here, port: 4400 });
+  const { port } = await ctx.serve({ servedir: here, port: Number(process.env.PORT) || 4400 });
   console.log(`Preview: http://localhost:${port}`);
 }

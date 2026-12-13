@@ -4,7 +4,7 @@ import type { IStrings } from './IModernSearchProps';
 
 const strings = { DateMonth: 'Past month', DateAny: 'Any time', ByAuthor: 'By {0}', DateBetween: '{0} – {1}', DateSince: 'Since {0}', DateUntil: 'Until {0}', DateCustom: 'Custom range' } as IStrings;
 const PROPS: INormalizedSearchProps = {
-  query: 'q', vertical: 'documents', fileTypes: ['pdf', 'docx'], site: 'Finance', author: '', dateRange: 'month',
+  query: 'q', vertical: 'documents', fileTypes: ['pdf', 'docx'], site: 'Finance', author: '', authorEmail: '', dateRange: 'month',
   modifiedFrom: '', modifiedTo: '', sortBy: 'modified', layout: 'list'
 };
 
@@ -22,11 +22,13 @@ describe('filterLabels', () => {
     expect(removeFilter(PROPS, 'type:pdf').fileTypes).toEqual(['docx']);
     expect(removeFilter(PROPS, 'site').site).toBe('');
     expect(removeFilter(PROPS, 'date').dateRange).toBe('any');
+    const pinned: INormalizedSearchProps = removeFilter({ ...PROPS, author: 'John Doe', authorEmail: 'john.doe@contoso.com' }, 'author');
+    expect([pinned.author, pinned.authorEmail]).toEqual(['', '']);
   });
 
   it('clears filters but keeps query and sort', () => {
     const cleared = clearFilters(PROPS);
-    expect(cleared).toEqual({ ...PROPS, fileTypes: [], site: '', author: '', dateRange: 'any', modifiedFrom: '', modifiedTo: '' });
+    expect(cleared).toEqual({ ...PROPS, fileTypes: [], site: '', author: '', authorEmail: '', dateRange: 'any', modifiedFrom: '', modifiedTo: '' });
     expect(hasFilters(cleared)).toBe(false);
     expect(hasFilters(PROPS)).toBe(true);
   });

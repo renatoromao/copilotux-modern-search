@@ -1,4 +1,4 @@
-import { buildKql, buildQueryString, dateRangeStart, normalizeDate, normalizeFileTypes, normalizeProps, sanitizeText } from './kqlBuilder';
+import { buildKql, buildQueryString, dateRangeStart, normalizeDate, normalizeEmail, normalizeFileTypes, normalizeProps, sanitizeText } from './kqlBuilder';
 
 const NOW: Date = new Date('2026-12-13T15:30:00Z');
 const kql = (raw: unknown): string => buildKql(normalizeProps(raw), { now: NOW });
@@ -57,6 +57,25 @@ describe('kqlBuilder', () => {
     });
   });
 
+  describe('author email', () => {
+    it('pins the author to one person by email', () => {
+      expect(kql({ query: 'budget', author: 'John Doe', authorEmail: 'John.Doe@Contoso.com' })).toBe(
+        '"budget" AND AuthorOWSUSER:"john.doe@contoso.com"'
+      );
+    });
+
+    it('falls back to the display name when the email is invalid', () => {
+      expect(kql({ query: 'budget', author: 'John Doe', authorEmail: 'john" OR x' })).toBe('"budget" AND DisplayAuthor:"John Doe"');
+    });
+
+    it('validates emails', () => {
+      expect(normalizeEmail(' Ana.Silva@contoso.com ')).toBe('ana.silva@contoso.com');
+      expect(normalizeEmail('ana silva@contoso.com')).toBe('');
+      expect(normalizeEmail('a"b@contoso.com')).toBe('');
+      expect(normalizeEmail(42)).toBe('');
+    });
+  });
+
   describe('normalizeProps', () => {
     it('falls back to defaults for unknown enum values', () => {
       expect(normalizeProps({ query: 'q', dateRange: 'decade', sortBy: 'size', vertical: 'emails', layout: 'grid' })).toEqual({
@@ -65,6 +84,7 @@ describe('kqlBuilder', () => {
         fileTypes: [],
         site: '',
         author: '',
+        authorEmail: '',
         dateRange: 'any',
         modifiedFrom: '',
         modifiedTo: '',

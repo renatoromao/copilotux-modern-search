@@ -16,6 +16,8 @@ import { SORT_OPTIONS, type INormalizedSearchProps, type Layout, type SortBy, ty
 import type { ISearchResponse, ISearchResult } from '../models/ISearchResult';
 import type { SearchService } from '../services/SearchService';
 import { ActiveFilters } from './ActiveFilters';
+import { AuthorMatches } from './AuthorMatches';
+import { QueryDetails } from './QueryDetails';
 import { clearFilters, hasFilters, removeFilter, sortLabel } from './filterLabels';
 import type { IHostActions, IStrings } from './IModernSearchProps';
 import { Pager } from './Pager';
@@ -113,6 +115,8 @@ export interface IFullScreenSearchProps {
   onPageChange: (page: number) => void;
   state: SearchState;
   onRetry: () => void;
+  authorMatches: ISearchResult[];
+  onPickAuthor: (person: ISearchResult) => void;
   service: SearchService;
   host: IHostActions;
   strings: IStrings;
@@ -311,6 +315,8 @@ export function FullScreenSearch(p: IFullScreenSearchProps): React.ReactElement 
             onRemove={(key) => p.onChange(removeFilter(props, key))}
             onClearAll={() => p.onChange(clearFilters(props))}
           />
+          <QueryDetails props={props} strings={strings} />
+          <AuthorMatches author={props.author} matches={p.authorMatches} onPick={p.onPickAuthor} strings={strings} />
         </div>
 
         <div className={mergeClasses(styles.layout, !panelVisible && styles.layoutNoPanel)}>

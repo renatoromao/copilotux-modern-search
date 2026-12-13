@@ -23,6 +23,7 @@ const PRESETS: Record<string, { prompt: string; props: Record<string, unknown> }
   peopleAll: { prompt: 'People in Finance', props: { query: 'finance', vertical: 'people' } },
   sites: { prompt: 'Find the HR site', props: { query: 'HR', vertical: 'sites' } },
   author: { prompt: 'Documents by Ana Silva', props: { query: 'annual report', author: 'Ana Silva' } },
+  johnDoe: { prompt: 'Budget documents from John Doe', props: { query: 'budget', author: 'John Doe' } },
   none: { prompt: 'Quarterly unicorn report', props: { query: 'unicorn' } }
 };
 

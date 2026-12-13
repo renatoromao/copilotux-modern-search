@@ -60,7 +60,7 @@ export function activeFilters(props: INormalizedSearchProps, strings: IStrings, 
     filters.push({ key: 'site', label: props.site });
   }
   if (props.author) {
-    filters.push({ key: 'author', label: format(strings.ByAuthor, props.author) });
+    filters.push({ key: 'author', label: format(strings.ByAuthor, props.authorEmail ? `${props.author} (${props.authorEmail})` : props.author) });
   }
   if (props.dateRange === 'custom') {
     filters.push({ key: 'date', label: customRangeLabel(props, strings, locale) });
@@ -75,7 +75,7 @@ export function removeFilter(props: INormalizedSearchProps, key: string): INorma
     return { ...props, site: '' };
   }
   if (key === 'author') {
-    return { ...props, author: '' };
+    return { ...props, author: '', authorEmail: '' };
   }
   if (key === 'date') {
     return { ...props, dateRange: 'any', modifiedFrom: '', modifiedTo: '' };
@@ -95,5 +95,5 @@ export function hasFilters(props: INormalizedSearchProps): boolean {
 }
 
 export function clearFilters(props: INormalizedSearchProps): INormalizedSearchProps {
-  return { ...props, fileTypes: [], site: '', author: '', dateRange: 'any', modifiedFrom: '', modifiedTo: '' };
+  return { ...props, fileTypes: [], site: '', author: '', authorEmail: '', dateRange: 'any', modifiedFrom: '', modifiedTo: '' };
 }

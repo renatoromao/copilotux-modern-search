@@ -5,6 +5,8 @@ interface IDoc {
   name: string;
   site: string;
   author: string;
+  /** Author email, when two people share the display name. */
+  email?: string;
   daysAgo: number;
   text: string;
 }
@@ -29,7 +31,11 @@ const DOCS: IDoc[] = [
   { name: 'Brand Guidelines.pdf', site: 'Marketing', author: 'Inês Duarte', daysAgo: 30, text: 'Brand guidelines: logo usage, colours, typography and tone of voice.' },
   { name: 'Board Meeting Minutes – October.docx', site: 'Leadership', author: 'Paulo Sousa', daysAgo: 50, text: 'Minutes of the October board meeting.' },
   { name: 'Inventory Report November.xlsx', site: 'Operations', author: 'Hugo Lima', daysAgo: 12, text: 'Inventory levels and stock turnover for November.' },
-  { name: 'Supplier Contract – Template.docx', site: 'Legal', author: 'Peter Novak', daysAgo: 300, text: 'Standard supplier contract template.' }
+  { name: 'Supplier Contract – Template.docx', site: 'Legal', author: 'Peter Novak', daysAgo: 300, text: 'Standard supplier contract template.' },
+  { name: 'Budget Forecast 2027.xlsx', site: 'Finance', author: 'John Doe', email: 'john.doe@contoso.com', daysAgo: 6, text: 'Budget forecast for 2027 by cost centre, with assumptions.' },
+  { name: 'Budget Approval Workflow.docx', site: 'Finance', author: 'John Doe', email: 'john.doe@contoso.com', daysAgo: 25, text: 'How budget requests are reviewed and approved.' },
+  { name: 'Sales Budget Q1.xlsx', site: 'Sales', author: 'John Doe', email: 'jdoe@contoso.com', daysAgo: 8, text: 'Sales budget and quota split for the first quarter.' },
+  { name: 'IT Budget – Licences.xlsx', site: 'IT', author: 'John Doe', email: 'john.doe2@contoso.com', daysAgo: 15, text: 'IT budget for software licences and renewals.' }
 ];
 
 const EXT_BY_DOC: (d: IDoc) => string = (d) => /\.([a-z0-9]+)$/i.exec(d.name)?.[1].toLowerCase() ?? '';
@@ -65,6 +71,9 @@ const PEOPLE: IPerson[] = [
   { name: 'Sofia Martins', title: 'HR Business Partner', department: 'Human Resources', office: 'Lisbon', email: 'sofia.martins@contoso.com', topics: 'onboarding vacation policy hr' },
   { name: 'Inês Duarte', title: 'Brand Manager', department: 'Marketing', office: 'Madrid', email: 'ines.duarte@contoso.com', topics: 'brand guidelines design marketing power bi' },
   { name: 'Hugo Lima', title: 'Data Engineer', department: 'Operations', office: 'Remote', email: 'hugo.lima@contoso.com', topics: 'power bi inventory data' },
+  { name: 'John Doe', title: 'Financial Controller', department: 'Finance', office: 'Lisbon', email: 'john.doe@contoso.com', topics: 'budget controlling' },
+  { name: 'John Doe', title: 'Account Executive', department: 'Sales', office: 'São Paulo', email: 'jdoe@contoso.com', topics: 'sales accounts' },
+  { name: 'John Doe', title: 'IT Asset Manager', department: 'IT', office: 'Remote', email: 'john.doe2@contoso.com', topics: 'licences assets' },
   { name: 'Peter Novak', title: 'Legal Counsel', department: 'Legal', office: 'Prague', email: 'peter.novak@contoso.com', topics: 'contracts legal review' }
 ];
 
@@ -154,6 +163,7 @@ export function createMockGraph(options: IMockOptions = {}): GraphPost {
     const types: string[] = [...kql.matchAll(/FileType:([a-z0-9]+)/g)].map((m) => m[1]);
     const site: string | undefined = /SiteTitle:"([^"]+)"/.exec(kql)?.[1];
     const author: string | undefined = /DisplayAuthor:"([^"]+)"/.exec(kql)?.[1];
+    const authorEmail: string | undefined = /AuthorOWSUSER:"([^"]+)"/.exec(kql)?.[1];
     const since: string | undefined = /LastModifiedTime>=(\d{4}-\d{2}-\d{2})/.exec(kql)?.[1];
     const until: string | undefined = /LastModifiedTime<=(\d{4}-\d{2}-\d{2})/.exec(kql)?.[1];
 
@@ -164,6 +174,7 @@ export function createMockGraph(options: IMockOptions = {}): GraphPost {
       if (types.length && types.indexOf(EXT_BY_DOC(d)) === -1) return false;
       if (site && d.site.toLowerCase() !== site.toLowerCase()) return false;
       if (author && d.author.toLowerCase() !== author.toLowerCase()) return false;
+      if (authorEmail && (d.email ?? '').toLowerCase() !== authorEmail) return false;
       if (since && day < since) return false;
       if (until && day > until) return false;
       return true;

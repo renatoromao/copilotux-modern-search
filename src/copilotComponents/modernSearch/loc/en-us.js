@@ -87,6 +87,21 @@ define([], function() {
     "AllPeople": "Everyone",
     "AllSitesTitle": "All sites",
 
+    "ShowQuery": "Show query",
+    "HideQuery": "Hide query",
+    "QueryLabel": "Query sent to Microsoft Graph",
+    "QueryEntity": "Entity",
+    "QueryKql": "KQL",
+    "QuerySort": "Sort",
+    "CopyQuery": "Copy KQL",
+    "QueryCopied": "KQL copied",
+    "AuthorAmbiguousTitle": "{0} people are named {1}.",
+    "AuthorAmbiguousBody": " These results include documents from all of them. Pick the person you mean:",
+    "AuthorPickLabel": "People with this name",
+    "AuthorPick": "Show only documents by {0}, {1}",
+    "ModelContextQuery": "Query (KQL): {0}",
+    "ModelContextAmbiguous": "Note: the author \"{0}\" matches {1} people, so results include all of them: {2}. If the user means one of them, ask which and search again with authorEmail.",
+
     "ModelContextHeader": "The Copilot Modern Search component is showing these results for \"{0}\" ({1} in total):"
   }
 });

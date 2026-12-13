@@ -86,6 +86,21 @@ declare interface IModernSearchCopilotComponentStrings {
   AllPeople: string;
   AllSitesTitle: string;
 
+  ShowQuery: string;
+  HideQuery: string;
+  QueryLabel: string;
+  QueryEntity: string;
+  QueryKql: string;
+  QuerySort: string;
+  CopyQuery: string;
+  QueryCopied: string;
+  AuthorAmbiguousTitle: string;
+  AuthorAmbiguousBody: string;
+  AuthorPickLabel: string;
+  AuthorPick: string;
+  ModelContextQuery: string;
+  ModelContextAmbiguous: string;
+
   ModelContextHeader: string;
 }
 

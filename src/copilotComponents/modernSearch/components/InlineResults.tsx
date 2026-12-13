@@ -3,8 +3,10 @@ import { Button, makeStyles, tokens } from '@fluentui/react-components';
 import { ArrowMaximize20Regular } from '@fluentui/react-icons';
 
 import type { INormalizedSearchProps } from '../models/ISearchProps';
-import type { ISearchResponse } from '../models/ISearchResult';
+import type { ISearchResponse, ISearchResult } from '../models/ISearchResult';
 import { ActiveFilters } from './ActiveFilters';
+import { AuthorMatches } from './AuthorMatches';
+import { QueryDetails } from './QueryDetails';
 import { format } from '../services/textUtils';
 import { hasFilters } from './filterLabels';
 import type { IHostActions, IStrings } from './IModernSearchProps';
@@ -42,6 +44,8 @@ export interface IInlineResultsProps {
   props: INormalizedSearchProps;
   state: SearchState;
   onRetry: () => void;
+  authorMatches: ISearchResult[];
+  onPickAuthor: (person: ISearchResult) => void;
   canGoFullScreen: boolean;
   onSeeAll: () => void;
   host: IHostActions;
@@ -86,7 +90,9 @@ export function InlineResults(p: IInlineResultsProps): React.ReactElement {
       <div className={styles.header}>
         <ResultsHeader query={props.query} total={data?.total} strings={strings} size="medium" />
         <ActiveFilters props={props} strings={strings} locale={p.locale} />
+        <QueryDetails props={props} strings={strings} />
       </div>
+      <AuthorMatches author={props.author} matches={p.authorMatches} onPick={p.onPickAuthor} strings={strings} />
       {body}
       {showFooter && (
         <div className={styles.footer}>

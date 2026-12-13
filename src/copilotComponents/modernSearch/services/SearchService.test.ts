@@ -1,8 +1,11 @@
 import type { INormalizedSearchProps } from '../models/ISearchProps';
+import type { ISearchResult } from '../models/ISearchResult';
 import {
   buildSearchRequest,
   buildThumbnailBatch,
+  describeQuery,
   mapSearchResponse,
+  matchingPeople,
   mapThumbnailBatch,
   SearchService,
   toSearchError,
@@ -10,7 +13,7 @@ import {
 } from './SearchService';
 
 const PROPS: INormalizedSearchProps = {
-  query: 'annual report', vertical: 'documents', fileTypes: ['pdf'], site: '', author: '', dateRange: 'any',
+  query: 'annual report', vertical: 'documents', fileTypes: ['pdf'], site: '', author: '', authorEmail: '', dateRange: 'any',
   modifiedFrom: '', modifiedTo: '', sortBy: 'relevance', layout: 'list'
 };
 
@@ -220,5 +223,67 @@ describe('thumbnails and preview', () => {
       return Promise.resolve({ value: [{ hitsContainers: [{ total: type === 'person' ? 3 : type === 'site' ? 2 : 12, hits: [] }] }] });
     });
     await expect(new SearchService(post).countVerticals(PROPS, ['documents', 'people', 'sites'])).resolves.toEqual({ documents: 12, people: 3, sites: 2 });
+  });
+});
+
+describe('describeQuery', () => {
+  it('shows the entity, KQL and sort sent to Graph', () => {
+    expect(describeQuery({ ...PROPS, sortBy: 'modified' })).toEqual({
+      entityType: 'driveItem',
+      queryString: '"annual report" AND (FileType:pdf)',
+      sort: 'LastModifiedTime desc'
+    });
+    expect(describeQuery({ ...PROPS, vertical: 'people', query: 'power bi' })).toEqual({
+      entityType: 'person',
+      queryString: 'power bi',
+      sort: undefined
+    });
+  });
+});
+
+describe('matchingPeople', () => {
+  const person = (name: string, email?: string): ISearchResult => ({ id: name + email, kind: 'person', name, title: name, webUrl: '', fileType: '', email });
+  const PEOPLE: ISearchResult[] = [
+    person('John Doe', 'john.doe@contoso.com'),
+    person('John A. Doe', 'jdoe@contoso.com'),
+    person('Jóhn Doe', 'john.doe2@contoso.com'),
+    person('John Doerr', 'john.doerr@contoso.com'),
+    person('John Doe', 'JOHN.DOE@contoso.com'),
+    person('John Doe')
+  ];
+
+  it('keeps people whose name has every word, ignoring case and accents', () => {
+    expect(matchingPeople('john doe', PEOPLE).map((p) => p.email)).toEqual([
+      'john.doe@contoso.com',
+      'jdoe@contoso.com',
+      'john.doe2@contoso.com'
+    ]);
+  });
+
+  it('returns nothing for an empty name', () => {
+    expect(matchingPeople('  ', PEOPLE)).toEqual([]);
+  });
+});
+
+describe('SearchService.findAuthors', () => {
+  it('searches people by the author name and filters the matches', async () => {
+    const calls: unknown[] = [];
+    const post: GraphPost = async (_path, body) => {
+      calls.push(body);
+      return {
+        value: [{ hitsContainers: [{ total: 2, hits: [
+          { hitId: '1', resource: { displayName: 'John Doe', emailAddresses: [{ address: 'john.doe@contoso.com' }] } },
+          { hitId: '2', resource: { displayName: 'Johnny Doherty', emailAddresses: [{ address: 'jd@contoso.com' }] } }
+        ] }] }]
+      };
+    };
+    const found: ISearchResult[] = await new SearchService(post).findAuthors('John Doe');
+    expect(found.map((p) => p.email)).toEqual(['john.doe@contoso.com']);
+    expect(calls).toEqual([{ requests: [{ entityTypes: ['person'], query: { queryString: 'John Doe' }, from: 0, size: 10 }] }]);
+  });
+
+  it('never rejects', async () => {
+    const post: GraphPost = () => Promise.reject(Object.assign(new Error('no'), { statusCode: 403 }));
+    await expect(new SearchService(post, { maxRetries: 0 }).findAuthors('John Doe')).resolves.toEqual([]);
   });
 });

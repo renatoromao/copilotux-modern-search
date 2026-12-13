@@ -94,6 +94,17 @@ export function normalizeDate(value: unknown): string {
   return date.getUTCMonth() === Number(match[2]) - 1 && date.getUTCDate() === Number(match[3]) ? match[0] : '';
 }
 
+const EMAIL_PATTERN: RegExp = /^[^\s@"]+@[^\s@"]+\.[^\s@"]+$/;
+
+/** Returns a lower-case email address, or '' when the value isn't one. */
+export function normalizeEmail(value: unknown): string {
+  if (typeof value !== 'string') {
+    return '';
+  }
+  const email: string = value.trim().toLowerCase();
+  return email.length <= 200 && EMAIL_PATTERN.test(email) ? email : '';
+}
+
 /**
  * Validates the raw tool arguments sent by the agent. Anything malformed is
  * dropped rather than rejected, so a partially wrong call still searches.
@@ -114,6 +125,7 @@ export function normalizeProps(raw: unknown): INormalizedSearchProps {
     fileTypes: normalizeFileTypes(input.fileTypes),
     site: sanitizeText(input.site, 400),
     author: sanitizeText(input.author, 100),
+    authorEmail: normalizeEmail(input.authorEmail),
     dateRange: custom ? 'custom' : pickEnum<DateRange>(input.dateRange, DATE_RANGES, 'any'),
     modifiedFrom,
     modifiedTo,
@@ -158,7 +170,17 @@ export function fileTypeClause(fileTypes: string[]): string {
 /** Matches the person who wrote or last changed the item (refinable in SharePoint Online). */
 export const AUTHOR_PROPERTY: string = 'DisplayAuthor';
 
-export function authorClause(author: string): string {
+/**
+ * Holds the author as "email | display name | claim". Matching the email pins
+ * the filter to one person when several share a display name. Queryable in
+ * SharePoint Online by default (PnP Modern Search uses it the same way).
+ */
+export const AUTHOR_ID_PROPERTY: string = 'AuthorOWSUSER';
+
+export function authorClause(author: string, authorEmail: string = ''): string {
+  if (authorEmail) {
+    return `${AUTHOR_ID_PROPERTY}:"${authorEmail}"`;
+  }
   return author ? `${AUTHOR_PROPERTY}:"${author}"` : '';
 }
 
@@ -214,7 +236,7 @@ export function buildKql(props: INormalizedSearchProps, options: IKqlOptions = {
   if (site) {
     parts.push(site);
   }
-  const author: string = authorClause(props.author);
+  const author: string = authorClause(props.author, props.authorEmail);
   if (author) {
     parts.push(author);
   }

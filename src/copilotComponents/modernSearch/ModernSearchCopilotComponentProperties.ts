@@ -37,6 +37,13 @@ const propertiesSchema = z.object({
     .string()
     .optional()
     .describe('Person who wrote or changed the documents, only when named: "by Ana Silva", "from João". Example: "Ana Silva".'),
+  authorEmail: z
+    .string()
+    .optional()
+    .describe(
+      'Email of that author, only when the user gives it or picked one person: "from john.doe@contoso.com". ' +
+        'Pins the filter to that person when several people share the name. Example: "ana.silva@contoso.com".'
+    ),
   dateRange: z
     .enum(['today', 'week', 'month', 'quarter', 'year', 'any'])
     .optional()
