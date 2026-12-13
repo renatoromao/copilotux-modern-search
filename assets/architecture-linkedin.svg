@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1500" viewBox="0 0 1200 1500" font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+  <defs>
+    <radialGradient id="glowTR" cx="1050" cy="80" r="620" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#C9DBFF" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#C9DBFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowBL" cx="120" cy="1420" r="620" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E7DDFF" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#E7DDFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#EEE9FF"/>
+    </linearGradient>
+    <linearGradient id="ribbon" gradientUnits="userSpaceOnUse" x1="44" y1="46" x2="152" y2="154">
+      <stop offset="0" stop-color="#0FA8E0"/><stop offset="0.5" stop-color="#6B4CF5"/><stop offset="1" stop-color="#E2459F"/>
+    </linearGradient>
+    <linearGradient id="brand" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0FA8E0"/><stop offset="0.5" stop-color="#6B4CF5"/><stop offset="1" stop-color="#E2459F"/>
+    </linearGradient>
+    <linearGradient id="arrow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6B4CF5"/><stop offset="1" stop-color="#0FA8E0"/>
+    </linearGradient>
+    <filter id="card" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#1E3A8A" flood-opacity="0.10"/>
+    </filter>
+    <filter id="soft" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="2" stdDeviation="4" flood-color="#1E3A8A" flood-opacity="0.08"/>
+    </filter>
+    <marker id="head" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#0FA8E0"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="1500" fill="#F7F9FF"/>
+  <rect width="1200" height="1500" fill="url(#glowTR)"/>
+  <rect width="1200" height="1500" fill="url(#glowBL)"/>
+
+  <!-- Header -->
+  <g transform="translate(70 58) scale(0.5)">
+    <rect width="192" height="192" rx="44" fill="url(#tile)" stroke="#E4DEFA" stroke-width="3"/>
+    <circle cx="86" cy="88" r="42" fill="none" stroke="url(#ribbon)" stroke-width="16"/>
+    <path d="M117 119 L148 150" stroke="url(#ribbon)" stroke-width="18" stroke-linecap="round"/>
+    <path d="M86 66 C88 80 92 84 106 86 C92 88 88 92 86 106 C84 92 80 88 66 86 C80 84 84 80 86 66 Z" fill="#6B4CF5"/>
+  </g>
+  <text x="188" y="112" font-size="50" font-weight="700" fill="#0B1B3F">Copilot Modern Search</text>
+  <text x="190" y="150" font-size="23" fill="#475569">How it works: PnP Modern Search-style results inside Microsoft 365 Copilot</text>
+
+  <!-- Microsoft 365 Copilot container -->
+  <rect x="50" y="200" width="1100" height="930" rx="32" fill="#FFFFFF" fill-opacity="0.72" stroke="#D6DEF5" stroke-width="2" filter="url(#soft)"/>
+  <rect x="80" y="182" width="290" height="40" rx="20" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="2"/>
+  <circle cx="104" cy="202" r="9" fill="url(#brand)"/>
+  <text x="122" y="210" font-size="20" font-weight="700" fill="#3730A3">Microsoft 365 Copilot</text>
+
+  <!-- Step 1: user prompt -->
+  <circle cx="118" cy="292" r="22" fill="url(#brand)"/>
+  <text x="118" y="300" font-size="22" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+  <text x="156" y="285" font-size="22" font-weight="700" fill="#0B1B3F">User asks in natural language</text>
+  <text x="156" y="312" font-size="18" fill="#64748B">No KQL, no search page</text>
+  <rect x="660" y="252" width="440" height="72" rx="24" fill="#EEF2FF" stroke="#C7D2FE" stroke-width="2"/>
+  <text x="880" y="297" font-size="23" fill="#1E1B4B" text-anchor="middle" font-style="italic">“Annual report PDFs from last month”</text>
+
+  <!-- connector -->
+  <line x1="600" y1="338" x2="600" y2="384" stroke="#7C6CF5" stroke-width="4" stroke-linecap="round" marker-end="url(#head)"/>
+
+  <!-- Step 2: declarative agent -->
+  <rect x="90" y="394" width="1020" height="170" rx="24" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2" filter="url(#card)"/>
+  <circle cx="138" cy="444" r="22" fill="url(#brand)"/>
+  <text x="138" y="452" font-size="22" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+  <text x="176" y="440" font-size="26" font-weight="700" fill="#0B1B3F">Declarative agent</text>
+  <text x="176" y="468" font-size="19" fill="#64748B">Understands intent and calls the SearchDocuments tool</text>
+  <g font-family="Menlo, monospace" font-size="18">
+    <rect x="130" y="496" width="248" height="44" rx="22" fill="#F1F5FF" stroke="#BFD0FF" stroke-width="1.5"/>
+    <text x="254" y="524" fill="#1D4ED8" text-anchor="middle">query: annual report</text>
+    <rect x="392" y="496" width="178" height="44" rx="22" fill="#F1F5FF" stroke="#BFD0FF" stroke-width="1.5"/>
+    <text x="481" y="524" fill="#1D4ED8" text-anchor="middle">fileTypes: pdf</text>
+    <rect x="584" y="496" width="200" height="44" rx="22" fill="#F1F5FF" stroke="#BFD0FF" stroke-width="1.5"/>
+    <text x="684" y="524" fill="#1D4ED8" text-anchor="middle">dateRange: month</text>
+  </g>
+  <text x="806" y="515" font-size="18" fill="#475569">Structured arguments,</text>
+  <text x="806" y="539" font-size="18" fill="#475569">never raw KQL</text>
+
+  <!-- connector -->
+  <line x1="600" y1="566" x2="600" y2="612" stroke="#7C6CF5" stroke-width="4" stroke-linecap="round" marker-end="url(#head)"/>
+
+  <!-- Step 3: Copilot UX component -->
+  <rect x="88" y="620" width="1024" height="320" rx="26" fill="url(#brand)"/>
+  <rect x="91" y="623" width="1018" height="314" rx="24" fill="#FFFFFF" filter="url(#card)"/>
+  <circle cx="138" cy="670" r="22" fill="url(#brand)"/>
+  <text x="138" y="678" font-size="22" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+  <text x="176" y="666" font-size="26" font-weight="700" fill="#0B1B3F">Copilot UX component</text>
+  <text x="176" y="694" font-size="19" fill="#64748B">SPFx 1.24 · React 18 · Fluent UI v9 · validates input, builds the KQL</text>
+  <rect x="130" y="716" width="940" height="62" rx="14" fill="#0F172A"/>
+  <text x="152" y="754" font-family="Menlo, monospace" font-size="19" fill="#E2E8F0"><tspan fill="#7DD3FC">"annual report"</tspan> AND <tspan fill="#C4B5FD">(FileType:pdf)</tspan> AND <tspan fill="#F9A8D4">LastModifiedTime&gt;=2026-11-13</tspan></text>
+  <g font-size="18" font-weight="600" fill="#3730A3">
+    <rect x="130" y="800" width="176" height="44" rx="22" fill="#EEF2FF"/><text x="218" y="828" text-anchor="middle">Inline · top 5</text>
+    <rect x="318" y="800" width="160" height="44" rx="22" fill="#EEF2FF"/><text x="398" y="828" text-anchor="middle">Full screen</text>
+    <rect x="490" y="800" width="290" height="44" rx="22" fill="#EEF2FF"/><text x="635" y="828" text-anchor="middle">Documents · People · Sites</text>
+    <rect x="792" y="800" width="278" height="44" rx="22" fill="#EEF2FF"/><text x="931" y="828" text-anchor="middle">Refiners · table · preview</text>
+  </g>
+  <text x="130" y="890" font-size="18" fill="#475569">Open · Copy link · <tspan font-weight="700" fill="#6B4CF5">Summarize</tspan> sends a follow-up to Copilot, and the component tells</text>
+  <text x="130" y="916" font-size="18" fill="#475569">Copilot what is on screen, so "summarize the second one" just works.</text>
+
+  <!-- connector to Graph -->
+  <line x1="600" y1="942" x2="600" y2="988" stroke="#7C6CF5" stroke-width="4" stroke-linecap="round" marker-end="url(#head)"/>
+  <rect x="622" y="946" width="330" height="36" rx="18" fill="#ECFDF5" stroke="#6EE7B7" stroke-width="1.5"/>
+  <text x="787" y="970" font-size="17" font-weight="700" fill="#047857" text-anchor="middle">Brokered SSO · signed-in user</text>
+
+  <!-- Step 4: Microsoft Graph -->
+  <rect x="90" y="996" width="1020" height="112" rx="24" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2" filter="url(#card)"/>
+  <circle cx="138" cy="1052" r="22" fill="url(#brand)"/>
+  <text x="138" y="1060" font-size="22" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+  <text x="176" y="1046" font-size="26" font-weight="700" fill="#0B1B3F">Microsoft Graph</text>
+  <text x="176" y="1074" font-size="19" fill="#64748B">Search API v1.0</text>
+  <g font-family="Menlo, monospace" font-size="17" fill="#0F172A">
+    <rect x="440" y="1016" width="210" height="34" rx="10" fill="#F1F5F9"/><text x="545" y="1039" text-anchor="middle">/search/query</text>
+    <rect x="662" y="1016" width="196" height="34" rx="10" fill="#F1F5F9"/><text x="760" y="1039" text-anchor="middle">/$batch thumbs</text>
+    <rect x="870" y="1016" width="218" height="34" rx="10" fill="#F1F5F9"/><text x="979" y="1039" text-anchor="middle">/items/{id}/preview</text>
+  </g>
+  <text x="440" y="1084" font-size="17" fill="#64748B">Aggregations power the refiners · retry with backoff on 429</text>
+
+  <!-- connector to data -->
+  <line x1="600" y1="1132" x2="600" y2="1178" stroke="#7C6CF5" stroke-width="4" stroke-linecap="round" marker-end="url(#head)"/>
+
+  <!-- Data -->
+  <rect x="190" y="1186" width="820" height="110" rx="24" fill="#0B1B3F" filter="url(#card)"/>
+  <text x="600" y="1232" font-size="27" font-weight="700" fill="#FFFFFF" text-anchor="middle">SharePoint · OneDrive · Directory</text>
+  <text x="600" y="1268" font-size="20" fill="#A5B4FC" text-anchor="middle">Search index with security trimming: people only see what they can access</text>
+
+  <!-- Footer pills -->
+  <g font-size="19" font-weight="700" fill="#1E293B">
+    <rect x="150" y="1338" width="270" height="50" rx="25" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="2"/>
+    <text x="285" y="1370" text-anchor="middle">One .sppkg</text>
+    <rect x="465" y="1338" width="270" height="50" rx="25" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="2"/>
+    <text x="600" y="1370" text-anchor="middle">No external server</text>
+    <rect x="780" y="1338" width="270" height="50" rx="25" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="2"/>
+    <text x="915" y="1370" text-anchor="middle">Hosted in your tenant</text>
+  </g>
+
+  <text x="600" y="1446" font-size="19" fill="#64748B" text-anchor="middle">Renato Romão · github.com/renatoromao/copilotux-modern-search</text>
+</svg>

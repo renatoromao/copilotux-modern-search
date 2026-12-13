@@ -89,6 +89,8 @@ Today, when someone asks Copilot "where is contract X?", they get a text answer 
 
 ## 5. Architecture
 
+<p align="center"><img src="../assets/architecture-linkedin.png" alt="Copilot Modern Search architecture" width="600"></p>
+
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
 │                         Microsoft 365 Copilot                        │

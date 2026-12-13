@@ -10,6 +10,8 @@ Created by **[Renato Romão](https://www.linkedin.com/in/renatoromao/)** · [Git
 - The **component** builds the KQL, calls Microsoft Graph Search with the signed-in user's identity and shows the results as cards: top 5 inline, or full screen with refiners, sorting and paging.
 - The **user** refines with clicks instead of rewriting the prompt, and only sees what they already have access to.
 
+<p align="center"><img src="assets/architecture-linkedin.png" alt="Copilot Modern Search architecture" width="560"></p>
+
 Design document, test status and changes from the initial plan: [docs/design.md](docs/design.md).
 
 ## Features
