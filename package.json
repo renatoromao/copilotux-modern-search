@@ -1,6 +1,6 @@
 {
   "name": "copilot-modern-search",
-  "version": "1.26.12",
+  "version": "2.0.0",
   "description": "SharePoint search in the style of PnP Modern Search, inside Microsoft 365 Copilot (SPFx Copilot UX component).",
   "author": {
     "name": "Renato Romão",

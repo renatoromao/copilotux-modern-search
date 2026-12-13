@@ -10,6 +10,10 @@ Download the `.sppkg` from [Releases](https://github.com/renatoromao/copilotux-m
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-13
+
+The first release published on GitHub. It has every feature of `1.26.12.3` below; upload it over that build in the App Catalog.
+
 ### Changed
 
 - Versions follow semantic versioning (`2.0.0`) and are set once per release with `npm run version:set`, instead of changing on every `npm run build`. The SharePoint package gets `2.0.0.0`, which is higher than the `1.26.12.x` builds, so tenants still see it as an update.
@@ -33,4 +37,5 @@ The last build before releases were published on GitHub. Builds `1.26.12.1` to `
 - The inline frame no longer keeps its loading height, so results and "See all" are no longer cut off.
 - The full screen background fills the whole frame.
 
-[Unreleased]: https://github.com/renatoromao/copilotux-modern-search/commits/develop
+[Unreleased]: https://github.com/renatoromao/copilotux-modern-search/compare/v2.0.0...develop
+[2.0.0]: https://github.com/renatoromao/copilotux-modern-search/releases/tag/v2.0.0
