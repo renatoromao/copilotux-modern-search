@@ -46,7 +46,7 @@ Because a pre-release and its final release share the Teams version, install pre
    git tag v2.1.0
    git push origin v2.1.0
    ```
-4. The [release workflow](../.github/workflows/release.yml) checks that the files carry the tag's version and that the commit is on `main`, runs `npm run verify`, and publishes the release with `copilot-modern-search.sppkg` attached. Its notes are the changelog section followed by the list of merged pull requests.
+4. The [release workflow](../.github/workflows/release.yml) checks that the files carry the tag's version and that the commit is on `main`, runs `npm run verify`, and publishes the release with `copilot-modern-search.sppkg` attached. Its notes are the changelog section followed by the list of merged pull requests. Use full GitHub URLs for links in the changelog, because relative links do not work on the release page.
 
 The `.sppkg` keeps the same file name in every release. Uploading it to the App Catalog then replaces the installed version instead of adding a second app.
 
