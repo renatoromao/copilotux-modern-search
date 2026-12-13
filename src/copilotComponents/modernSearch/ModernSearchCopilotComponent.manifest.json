@@ -1,0 +1,26 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-component-manifest.schema.json",
+  "id": "f7d85f0c-448f-4757-9c3e-8c50051f1684",
+  "alias": "CopilotModernSearch",
+  "componentType": "CopilotComponent",
+  "copilotType": "Ux",
+  "version": "*",
+  "manifestVersion": 2,
+  "capabilities": {
+    "availableDisplayModes": [
+      "inline",
+      "fullscreen"
+    ]
+  },
+  "tools": [
+    {
+      "name": "SearchDocuments",
+      "description": {
+        "default": "Searches SharePoint and OneDrive documents the user can access and shows them as cards with refiners for file type, site and modified date. Call it whenever the user wants to find, locate or list documents, files, presentations, spreadsheets or PDFs."
+      },
+      "propertiesSchema": {
+        "id": "$../../../lib/copilotComponents/modernSearch/ModernSearchCopilotComponentProperties.js:default;"
+      }
+    }
+  ]
+}

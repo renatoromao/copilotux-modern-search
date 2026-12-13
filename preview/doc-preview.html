@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Document preview (mock)</title>
+  <style>
+    body { margin: 0; background: #e9e9e9; font-family: "Segoe UI", -apple-system, sans-serif; color: #242424; }
+    .page { width: min(620px, 90%); margin: 24px auto; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.15); padding: 48px 56px; box-sizing: border-box; }
+    h1 { font-size: 24px; margin: 0 0 8px; }
+    .sub { color: #616161; font-size: 13px; margin-bottom: 28px; }
+    p { line-height: 1.6; font-size: 14px; color: #424242; }
+    .bar { height: 10px; border-radius: 5px; background: #e0e0e0; margin: 10px 0; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <h1 id="t"></h1>
+    <div class="sub">Mock preview · the real component embeds the Microsoft Graph driveItem preview here.</div>
+    <p>This is placeholder content to show how the document preview panel looks in the local preview. In SharePoint, the panel loads the Office or PDF viewer returned by <code>POST /drives/{id}/items/{id}/preview</code>.</p>
+    <div class="bar" style="width:92%"></div><div class="bar" style="width:86%"></div><div class="bar" style="width:74%"></div>
+    <div class="bar" style="width:90%"></div><div class="bar" style="width:60%"></div>
+  </div>
+  <script>document.getElementById('t').textContent = (new URLSearchParams(location.search).get('name') || 'Document').replace(/\.[a-z0-9]+$/i, '');</script>
+</body>
+</html>
