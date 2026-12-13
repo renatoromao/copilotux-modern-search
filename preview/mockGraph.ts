@@ -59,11 +59,11 @@ interface ISite { name: string; url: string; description: string; daysAgo: numbe
 
 const PEOPLE: IPerson[] = [
   { name: 'Ana Silva', title: 'Communications Lead', department: 'Corporate Communications', office: 'Lisbon', email: 'ana.silva@contoso.com', topics: 'annual report communications press' },
-  { name: 'Marco Rossi', title: 'Investor Relations Manager', department: 'Finance', office: 'Milan', email: 'marco.rossi@contoso.com', topics: 'annual report investors finance' },
-  { name: 'Carla Mendes', title: 'Sales Director', department: 'Sales', office: 'São Paulo', email: 'carla.mendes@contoso.com', topics: 'sales playbook pricing' },
+  { name: 'Marco Rossi', title: 'Investor Relations Manager', department: 'Finance', office: 'Milan', email: 'marco.rossi@contoso.com', topics: 'annual report investors finance power bi' },
+  { name: 'Carla Mendes', title: 'Sales Director', department: 'Sales', office: 'São Paulo', email: 'carla.mendes@contoso.com', topics: 'sales playbook pricing power bi' },
   { name: 'Tomás Ribeiro', title: 'Financial Analyst', department: 'Finance', office: 'Porto', email: 'tomas.ribeiro@contoso.com', topics: 'budget power bi forecasting' },
   { name: 'Sofia Martins', title: 'HR Business Partner', department: 'Human Resources', office: 'Lisbon', email: 'sofia.martins@contoso.com', topics: 'onboarding vacation policy hr' },
-  { name: 'Inês Duarte', title: 'Brand Manager', department: 'Marketing', office: 'Madrid', email: 'ines.duarte@contoso.com', topics: 'brand guidelines design marketing' },
+  { name: 'Inês Duarte', title: 'Brand Manager', department: 'Marketing', office: 'Madrid', email: 'ines.duarte@contoso.com', topics: 'brand guidelines design marketing power bi' },
   { name: 'Hugo Lima', title: 'Data Engineer', department: 'Operations', office: 'Remote', email: 'hugo.lima@contoso.com', topics: 'power bi inventory data' },
   { name: 'Peter Novak', title: 'Legal Counsel', department: 'Legal', office: 'Prague', email: 'peter.novak@contoso.com', topics: 'contracts legal review' }
 ];

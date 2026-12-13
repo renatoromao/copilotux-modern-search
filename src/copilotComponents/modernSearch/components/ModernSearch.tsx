@@ -133,7 +133,10 @@ export default function ModernSearch(props: IModernSearchProps): React.ReactElem
           style={{ minHeight: '100%', flexGrow: 1, display: 'flex', flexDirection: 'column', backgroundColor: 'transparent' }}
         >
           {/* Measured wrapper: no min-height, so its height is the content's real height. */}
-          <div ref={contentRef} style={{ display: 'flow-root', flexGrow: props.displayMode === 'fullscreen' ? 1 : 0 }}>
+          <div
+            ref={contentRef}
+            style={props.displayMode === 'fullscreen' ? { display: 'flex', flexDirection: 'column', flexGrow: 1 } : { display: 'flow-root' }}
+          >
             <SearchExperience key={key} {...props} />
           </div>
         </FluentProvider>

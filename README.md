@@ -29,6 +29,28 @@ Design document, test status and changes from the initial plan: [docs/design.md]
 - Loading, empty and error states; retry with backoff on 429/503/504.
 - Light and dark themes (Fluent UI v9), keyboard and screen reader support, strings in en-US and pt-BR.
 
+## Screenshots
+
+Taken from the local preview with fictional sample data.
+
+**Inline, in the Copilot chat:** top 5 results, filter pills and the action toolbar on hover.
+
+<p align="center"><img src="docs/screenshots/inline-documents.png" alt="Inline results" width="640"></p>
+
+**Full screen:** Documents, People and Sites tabs, refiners with counts, thumbnails and highlighted text.
+
+<img src="docs/screenshots/fullscreen-documents.png" alt="Full screen documents with refiners">
+
+| Table layout | Preview panel |
+|---|---|
+| <img src="docs/screenshots/fullscreen-table.png" alt="Table layout"> | <img src="docs/screenshots/preview-panel.png" alt="Preview panel"> |
+
+| People | Dark theme |
+|---|---|
+| <img src="docs/screenshots/fullscreen-people.png" alt="People vertical"> | <img src="docs/screenshots/fullscreen-dark.png" alt="Dark theme"> |
+
+<p align="center"><img src="docs/screenshots/inline-people.png" alt="Inline people results" width="560"><br><em>Inline people results: "Who knows about Power BI?"</em></p>
+
 ## Requirements
 
 - Node.js 22.14+ or 24 (see `engines` in `package.json`).

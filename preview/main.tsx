@@ -108,6 +108,7 @@ function App(): React.ReactElement {
 
   return (
     <div className={`page ${theme}`}>
+      {new URLSearchParams(location.search).get('controls') !== '0' && (
       <header className="controls">
         <strong>Copilot Modern Search · preview</strong>
         <Select label="Prompt" value={preset} options={Object.fromEntries(Object.entries(PRESETS).map(([k, v]) => [k, v.prompt]))} onChange={setPreset} />
@@ -116,6 +117,7 @@ function App(): React.ReactElement {
         <Select label="Lang" value={lang} options={['en-us', 'pt-br'] as Array<'en-us' | 'pt-br'>} onChange={setLang} />
         <Select label="Graph" value={fail} options={['none', 'forbidden', 'throttled'] as Fail[]} onChange={setFail} />
       </header>
+      )}
 
       {mode === 'inline' ? (
         <main className="chat">
