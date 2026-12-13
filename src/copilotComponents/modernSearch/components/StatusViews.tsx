@@ -25,7 +25,7 @@ const useStyles = makeStyles({
     padding: `${tokens.spacingVerticalM} ${tokens.spacingHorizontalL}`,
     borderRadius: tokens.borderRadiusLarge,
     backgroundColor: tokens.colorNeutralBackground1,
-    boxShadow: tokens.shadow2
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`
   },
   skeletonText: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS, flexGrow: 1 },
   w60: { width: '60%' },
@@ -39,18 +39,7 @@ const useStyles = makeStyles({
     gap: tokens.spacingVerticalS,
     padding: `${tokens.spacingVerticalXXL} ${tokens.spacingHorizontalL}`
   },
-  emptyIcon: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: '56px',
-    height: '56px',
-    marginBottom: tokens.spacingVerticalS,
-    borderRadius: tokens.borderRadiusCircular,
-    backgroundColor: tokens.colorNeutralBackground3,
-    color: tokens.colorNeutralForeground3,
-    fontSize: '28px'
-  },
+  emptyIcon: { display: 'inline-flex', color: tokens.colorNeutralForeground3 },
   hint: { color: tokens.colorNeutralForeground3, maxWidth: '320px' }
 });
 

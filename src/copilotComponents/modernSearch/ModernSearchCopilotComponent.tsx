@@ -65,9 +65,13 @@ export default class ModernSearchCopilotComponent extends BaseCopilotComponent<I
   }
 
   protected async onInit(): Promise<void> {
-    const post: GraphPost = async (path, body) => {
+    const post: GraphPost = async (path, body, headers) => {
       const client: MSGraphClientV3 = await this._getGraphClient();
-      return client.api(path).version('v1.0').post(body);
+      let request = client.api(path).version('v1.0');
+      for (const name of Object.keys(headers ?? {})) {
+        request = request.header(name, (headers as Record<string, string>)[name]);
+      }
+      return request.post(body);
     };
     this._searchService = new SearchService(post);
 

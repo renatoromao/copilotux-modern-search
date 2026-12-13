@@ -26,7 +26,7 @@ const useStyles = makeStyles({
   wrapper: {
     borderRadius: tokens.borderRadiusXLarge,
     backgroundColor: tokens.colorNeutralBackground1,
-    boxShadow: tokens.shadow2,
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
     overflowX: 'auto'
   },
   table: { minWidth: '640px' },

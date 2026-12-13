@@ -16,11 +16,13 @@ const propertiesSchema = z.object({
         'Do not include file types, sites, authors or dates here. For people, the name, skill or topic. Example: "annual report".'
     ),
   vertical: z
-    .enum(['documents', 'people', 'sites'])
+    .enum(['documents', 'people', 'sites', 'news', 'pages', 'messages', 'chat'])
     .optional()
     .describe(
       '"people" to find colleagues or experts ("who knows about X", "find Ana Silva"); ' +
-        '"sites" to find SharePoint sites or team sites; otherwise omit (documents).'
+        '"sites" for SharePoint or team sites; "news" for news posts or announcements; "pages" for SharePoint pages or intranet pages; ' +
+        '"messages" for emails; "chat" for Teams chats or channel messages; otherwise omit (documents). ' +
+        'Verticals the organization has not turned on fall back to documents.'
     ),
   fileTypes: z
     .array(z.string())
@@ -59,14 +61,18 @@ const propertiesSchema = z.object({
     .string()
     .optional()
     .describe('End of an explicit date range, yyyy-mm-dd, inclusive. "between March and May" -> last day of May.'),
+  size: z
+    .enum(['small', 'medium', 'large', 'huge'])
+    .optional()
+    .describe('File size, only when asked: small = under 100 KB, medium = 100 KB to 1 MB, large = 1 to 10 MB, huge = over 10 MB.'),
   sortBy: z
     .enum(['relevance', 'modified'])
     .optional()
     .describe('"modified" when the user asks for the latest or most recent; otherwise omit.'),
   layout: z
-    .enum(['list', 'table'])
+    .enum(['list', 'table', 'cards'])
     .optional()
-    .describe('"table" when the user asks to see documents as a table or grid; otherwise omit.')
+    .describe('"table" when the user asks to see documents as a table; "cards" for cards, tiles or thumbnails; otherwise omit.')
 });
 
 export type IModernSearchCopilotComponentProperties = z.infer<typeof propertiesSchema>;

@@ -1,7 +1,7 @@
 import * as React from 'react';
 
-import { VERTICALS, type INormalizedSearchProps } from '../models/ISearchProps';
-import type { ISearchResult, VerticalCounts } from '../models/ISearchResult';
+import type { INormalizedSearchProps } from '../models/ISearchProps';
+import type { IPromotedResult, ISearchResult, VerticalCounts } from '../models/ISearchResult';
 import type { SearchService } from '../services/SearchService';
 
 /** Loads document thumbnails for the results on screen. Missing ones are simply absent. */
@@ -42,7 +42,7 @@ export function useThumbnails(service: SearchService, results: ISearchResult[] |
 export function useVerticalCounts(service: SearchService, props: INormalizedSearchProps, enabled: boolean): VerticalCounts {
   const [counts, setCounts] = React.useState<VerticalCounts>({});
   const key: string = enabled
-    ? JSON.stringify([props.query, props.fileTypes, props.site, props.author, props.authorEmail, props.dateRange, props.modifiedFrom, props.modifiedTo])
+    ? JSON.stringify([props.query, props.fileTypes, props.site, props.author, props.authorEmail, props.dateRange, props.modifiedFrom, props.modifiedTo, props.size, props.refinements])
     : '';
 
   React.useEffect(() => {
@@ -51,7 +51,7 @@ export function useVerticalCounts(service: SearchService, props: INormalizedSear
     }
     let cancelled: boolean = false;
     service
-      .countVerticals(props, VERTICALS)
+      .countVerticals(props)
       .then((found) => {
         if (!cancelled) {
           setCounts(found);
@@ -94,4 +94,31 @@ export function useAuthorMatches(service: SearchService, props: INormalizedSearc
   }, [service, author]);
 
   return matches;
+}
+
+/** Bookmarks and acronyms for the query (documents only, when turned on in the settings). */
+export function usePromoted(service: SearchService, props: INormalizedSearchProps): IPromotedResult[] {
+  const [promoted, setPromoted] = React.useState<IPromotedResult[]>([]);
+  const query: string = props.vertical === 'documents' && service.settings.promotedResults ? props.query : '';
+
+  React.useEffect(() => {
+    setPromoted([]);
+    if (!query) {
+      return undefined;
+    }
+    let cancelled: boolean = false;
+    service
+      .getPromoted(query)
+      .then((found) => {
+        if (!cancelled) {
+          setPromoted(found);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [service, query]);
+
+  return promoted;
 }

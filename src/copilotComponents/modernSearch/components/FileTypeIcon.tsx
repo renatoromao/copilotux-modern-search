@@ -5,6 +5,8 @@ import {
   Code20Regular,
   Document16Regular,
   Document20Regular,
+  DocumentOnePage16Regular,
+  DocumentOnePage20Regular,
   DocumentPdf16Regular,
   DocumentPdf20Regular,
   DocumentTable16Regular,
@@ -22,13 +24,14 @@ import {
   type FluentIcon
 } from '@fluentui/react-icons';
 
-type IconKind = 'pdf' | 'word' | 'excel' | 'powerpoint' | 'text' | 'image' | 'video' | 'archive' | 'code' | 'other';
+type IconKind = 'pdf' | 'word' | 'excel' | 'powerpoint' | 'page' | 'text' | 'image' | 'video' | 'archive' | 'code' | 'other';
 
 const KIND_BY_EXTENSION: Record<string, IconKind> = {
   pdf: 'pdf',
   doc: 'word', docx: 'word', docm: 'word', dotx: 'word', rtf: 'word',
   xls: 'excel', xlsx: 'excel', xlsm: 'excel', xlsb: 'excel', csv: 'excel',
   ppt: 'powerpoint', pptx: 'powerpoint', pptm: 'powerpoint', potx: 'powerpoint',
+  aspx: 'page',
   txt: 'text', md: 'text', one: 'text',
   png: 'image', jpg: 'image', jpeg: 'image', gif: 'image', svg: 'image', webp: 'image',
   mp4: 'video', mov: 'video', avi: 'video', wmv: 'video',
@@ -41,6 +44,7 @@ const ICONS: Record<IconKind, [FluentIcon, FluentIcon]> = {
   word: [DocumentText16Regular, DocumentText20Regular],
   excel: [DocumentTable16Regular, DocumentTable20Regular],
   powerpoint: [SlideText16Regular, SlideText20Regular],
+  page: [DocumentOnePage16Regular, DocumentOnePage20Regular],
   text: [DocumentText16Regular, DocumentText20Regular],
   image: [Image16Regular, Image20Regular],
   video: [Video16Regular, Video20Regular],
@@ -68,6 +72,7 @@ const useStyles = makeStyles({
   video: { backgroundColor: tokens.colorPaletteBerryBackground2, color: tokens.colorPaletteBerryForeground2 },
   archive: { backgroundColor: tokens.colorPaletteMarigoldBackground2, color: tokens.colorPaletteMarigoldForeground2 },
   code: { backgroundColor: tokens.colorPaletteTealBackground2, color: tokens.colorPaletteTealForeground2 },
+  page: { backgroundColor: tokens.colorPaletteCornflowerBackground2, color: tokens.colorPaletteCornflowerForeground2 },
   neutral: { backgroundColor: tokens.colorNeutralBackground3, color: tokens.colorNeutralForeground2 },
   pdfFg: { color: tokens.colorPaletteRedForeground1 },
   wordFg: { color: tokens.colorPaletteBlueForeground2 },

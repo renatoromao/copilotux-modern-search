@@ -1,5 +1,8 @@
-/** What is being searched: maps to a Graph entity type. */
-export type Vertical = 'documents' | 'people' | 'sites';
+/** Built-in verticals. Each maps to a Graph entity type (see services/verticals.ts). */
+export type BuiltInVertical = 'documents' | 'people' | 'sites' | 'news' | 'pages' | 'messages' | 'chat';
+
+/** A built-in vertical, or a Graph connector configured in the search settings ("external:<key>"). */
+export type Vertical = BuiltInVertical | `external:${string}`;
 
 /**
  * Relative time window for the "modified date" refiner. "custom" means an
@@ -11,13 +14,17 @@ export type DateRange = 'today' | 'week' | 'month' | 'quarter' | 'year' | 'any' 
 export type SortBy = 'relevance' | 'modified';
 
 /** How document results are shown in full screen. */
-export type Layout = 'list' | 'table';
+export type Layout = 'list' | 'table' | 'cards';
 
-export const VERTICALS: readonly Vertical[] = ['documents', 'people', 'sites'];
+/** File size buckets for the size refiner. */
+export type SizeRange = 'any' | 'small' | 'medium' | 'large' | 'huge';
+
+export const BUILT_IN_VERTICALS: readonly BuiltInVertical[] = ['documents', 'people', 'sites', 'news', 'pages', 'messages', 'chat'];
 /** Relative ranges offered as presets (custom is offered separately). */
 export const DATE_RANGES: readonly DateRange[] = ['any', 'today', 'week', 'month', 'quarter', 'year'];
 export const SORT_OPTIONS: readonly SortBy[] = ['relevance', 'modified'];
-export const LAYOUTS: readonly Layout[] = ['list', 'table'];
+export const LAYOUTS: readonly Layout[] = ['list', 'table', 'cards'];
+export const SIZE_RANGES: readonly SizeRange[] = ['any', 'small', 'medium', 'large', 'huge'];
 
 /**
  * Input props sent by the declarative agent (tool arguments).
@@ -42,6 +49,8 @@ export interface ISearchProps {
   modifiedFrom?: string;
   /** Explicit range end, yyyy-mm-dd (inclusive). */
   modifiedTo?: string;
+  /** File size bucket. */
+  size?: SizeRange;
   /** Sort order. */
   sortBy?: SortBy;
   /** Result layout for documents. */
@@ -61,6 +70,9 @@ export interface INormalizedSearchProps {
   /** yyyy-mm-dd or '' (only meaningful when dateRange is "custom"). */
   modifiedFrom: string;
   modifiedTo: string;
+  size: SizeRange;
+  /** Custom refiner selections: managed property -> value (one value per property). */
+  refinements: Record<string, string>;
   sortBy: SortBy;
   layout: Layout;
 }

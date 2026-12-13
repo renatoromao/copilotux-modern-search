@@ -6,6 +6,7 @@ import type { INormalizedSearchProps } from '../models/ISearchProps';
 import { describeQuery, type IQueryDescription } from '../services/SearchService';
 import { copyText } from './clipboard';
 import type { IStrings } from './IModernSearchProps';
+import type { ISearchSettings } from '../settings/searchSettings';
 
 const useStyles = makeStyles({
   root: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: tokens.spacingVerticalXS },
@@ -40,6 +41,7 @@ const useStyles = makeStyles({
 export interface IQueryDetailsProps {
   props: INormalizedSearchProps;
   strings: IStrings;
+  settings: ISearchSettings;
 }
 
 /**
@@ -53,7 +55,7 @@ export function QueryDetails(p: IQueryDetailsProps): React.ReactElement {
   const [copied, setCopied] = React.useState<boolean>(false);
   const rootRef = React.useRef<HTMLDivElement>(null);
   const panelId: string = useId('query-details');
-  const query: IQueryDescription = describeQuery(p.props);
+  const query: IQueryDescription = describeQuery(p.props, undefined, p.settings);
 
   const onCopy = async (): Promise<void> => {
     setCopied(await copyText(query.queryString, rootRef.current?.ownerDocument));
@@ -80,8 +82,20 @@ export function QueryDetails(p: IQueryDetailsProps): React.ReactElement {
         <dl className={styles.panel} id={panelId} aria-label={strings.QueryLabel}>
           <dt className={styles.term}>{strings.QueryEntity}</dt>
           <dd className={styles.value}>{query.entityType}</dd>
+          {query.contentSource && (
+            <>
+              <dt className={styles.term}>{strings.QuerySource}</dt>
+              <dd className={styles.value}>{query.contentSource}</dd>
+            </>
+          )}
           <dt className={styles.term}>{strings.QueryKql}</dt>
           <dd className={styles.value}>{query.queryString}</dd>
+          {query.queryTemplate && (
+            <>
+              <dt className={styles.term}>{strings.QueryTemplate}</dt>
+              <dd className={styles.value}>{query.queryTemplate}</dd>
+            </>
+          )}
           {query.sort && (
             <>
               <dt className={styles.term}>{strings.QuerySort}</dt>

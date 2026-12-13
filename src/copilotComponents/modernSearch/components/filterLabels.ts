@@ -1,5 +1,7 @@
-import type { DateRange, INormalizedSearchProps, SortBy, Vertical } from '../models/ISearchProps';
+import type { DateRange, INormalizedSearchProps, SizeRange, SortBy, Vertical } from '../models/ISearchProps';
 import { format } from '../services/textUtils';
+import { isDocumentLike } from '../services/verticals';
+import { SEARCH_SETTINGS, externalSourceFor, textRefiners, type ISearchSettings } from '../settings/searchSettings';
 import type { IStrings } from './IModernSearchProps';
 
 /** "Dec 1, 2026" from "2026-12-01", read as a calendar date (no time zone shift). */
@@ -39,23 +41,48 @@ export function sortLabel(sort: SortBy, strings: IStrings): string {
   return sort === 'modified' ? strings.SortModified : strings.SortRelevance;
 }
 
-export function verticalLabel(vertical: Vertical, strings: IStrings): string {
-  return vertical === 'people' ? strings.VerticalPeople : vertical === 'sites' ? strings.VerticalSites : strings.VerticalDocuments;
+export function sizeLabel(size: SizeRange, strings: IStrings): string {
+  switch (size) {
+    case 'small': return strings.SizeSmall;
+    case 'medium': return strings.SizeMedium;
+    case 'large': return strings.SizeLarge;
+    case 'huge': return strings.SizeHuge;
+    default: return strings.SizeAny;
+  }
 }
 
-export type FilterKey = `type:${string}` | 'site' | 'author' | 'date';
+export function verticalLabel(vertical: Vertical, strings: IStrings, settings: ISearchSettings = SEARCH_SETTINGS): string {
+  switch (vertical) {
+    case 'documents': return strings.VerticalDocuments;
+    case 'people': return strings.VerticalPeople;
+    case 'sites': return strings.VerticalSites;
+    case 'news': return strings.VerticalNews;
+    case 'pages': return strings.VerticalPages;
+    case 'messages': return strings.VerticalMessages;
+    case 'chat': return strings.VerticalChat;
+    default: return externalSourceFor(vertical, settings)?.label ?? vertical.replace(/^external:/, '');
+  }
+}
+
+export type FilterKey = `type:${string}` | 'site' | 'author' | 'date' | 'size' | `ref:${string}`;
 
 export interface IActiveFilter {
   key: FilterKey;
   label: string;
 }
 
-/** The filters currently narrowing the search, as chips. Filters apply to documents only. */
-export function activeFilters(props: INormalizedSearchProps, strings: IStrings, locale: string = 'en-US'): IActiveFilter[] {
-  if (props.vertical !== 'documents') {
+/** The filters currently narrowing the search, as chips. Filters apply to documents, news and pages. */
+export function activeFilters(
+  props: INormalizedSearchProps,
+  strings: IStrings,
+  locale: string = 'en-US',
+  settings: ISearchSettings = SEARCH_SETTINGS
+): IActiveFilter[] {
+  if (!isDocumentLike(props.vertical)) {
     return [];
   }
-  const filters: IActiveFilter[] = props.fileTypes.map((t) => ({ key: `type:${t}` as FilterKey, label: t.toUpperCase() }));
+  const types: string[] = props.vertical === 'documents' ? props.fileTypes : [];
+  const filters: IActiveFilter[] = types.map((t) => ({ key: `type:${t}` as FilterKey, label: t.toUpperCase() }));
   if (props.site) {
     filters.push({ key: 'site', label: props.site });
   }
@@ -66,6 +93,14 @@ export function activeFilters(props: INormalizedSearchProps, strings: IStrings, 
     filters.push({ key: 'date', label: customRangeLabel(props, strings, locale) });
   } else if (props.dateRange !== 'any') {
     filters.push({ key: 'date', label: dateRangeLabel(props.dateRange, strings) });
+  }
+  if (props.size !== 'any') {
+    filters.push({ key: 'size', label: sizeLabel(props.size, strings) });
+  }
+  for (const { field, label } of textRefiners(settings)) {
+    if (props.refinements[field]) {
+      filters.push({ key: `ref:${field}`, label: `${label}: ${props.refinements[field]}` });
+    }
   }
   return filters;
 }
@@ -80,6 +115,14 @@ export function removeFilter(props: INormalizedSearchProps, key: string): INorma
   if (key === 'date') {
     return { ...props, dateRange: 'any', modifiedFrom: '', modifiedTo: '' };
   }
+  if (key === 'size') {
+    return { ...props, size: 'any' };
+  }
+  if (key.indexOf('ref:') === 0) {
+    const refinements: Record<string, string> = { ...props.refinements };
+    delete refinements[key.slice(4)];
+    return { ...props, refinements };
+  }
   if (key.indexOf('type:') === 0) {
     const type: string = key.slice(5);
     return { ...props, fileTypes: props.fileTypes.filter((t) => t !== type) };
@@ -89,11 +132,30 @@ export function removeFilter(props: INormalizedSearchProps, key: string): INorma
 
 export function hasFilters(props: INormalizedSearchProps): boolean {
   return (
-    props.vertical === 'documents' &&
-    (props.fileTypes.length > 0 || !!props.site || !!props.author || props.dateRange !== 'any')
+    isDocumentLike(props.vertical) &&
+    (props.fileTypes.length > 0 ||
+      !!props.site ||
+      !!props.author ||
+      props.dateRange !== 'any' ||
+      props.size !== 'any' ||
+      Object.keys(props.refinements).length > 0)
   );
 }
 
 export function clearFilters(props: INormalizedSearchProps): INormalizedSearchProps {
-  return { ...props, fileTypes: [], site: '', author: '', authorEmail: '', dateRange: 'any', modifiedFrom: '', modifiedTo: '' };
+  return { ...props, fileTypes: [], site: '', author: '', authorEmail: '', dateRange: 'any', modifiedFrom: '', modifiedTo: '', size: 'any', refinements: {} };
+}
+
+/** Empty state title for a vertical. */
+export function emptyTitle(vertical: Vertical, strings: IStrings): string {
+  switch (vertical) {
+    case 'documents': return strings.EmptyTitle;
+    case 'people': return strings.EmptyTitlePeople;
+    case 'sites': return strings.EmptyTitleSites;
+    case 'news': return strings.EmptyTitleNews;
+    case 'pages': return strings.EmptyTitlePages;
+    case 'messages':
+    case 'chat': return strings.EmptyTitleMessages;
+    default: return strings.EmptyTitleItems;
+  }
 }

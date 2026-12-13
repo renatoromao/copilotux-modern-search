@@ -5,6 +5,14 @@ interface IDoc {
   name: string;
   site: string;
   author: string;
+  /** Bytes. Defaults from the extension. */
+  size?: number;
+  /** Mapped to RefinableString00 (a custom "Department" refiner in the preview settings). */
+  department?: string;
+  /** Site page promoted to news (PromotedState:2). */
+  news?: boolean;
+  /** A folder: left out by IsDocument:true. */
+  folder?: boolean;
   /** Author email, when two people share the display name. */
   email?: string;
   daysAgo: number;
@@ -32,13 +40,66 @@ const DOCS: IDoc[] = [
   { name: 'Board Meeting Minutes – October.docx', site: 'Leadership', author: 'Paulo Sousa', daysAgo: 50, text: 'Minutes of the October board meeting.' },
   { name: 'Inventory Report November.xlsx', site: 'Operations', author: 'Hugo Lima', daysAgo: 12, text: 'Inventory levels and stock turnover for November.' },
   { name: 'Supplier Contract – Template.docx', site: 'Legal', author: 'Peter Novak', daysAgo: 300, text: 'Standard supplier contract template.' },
+  { name: 'VPN Setup Guide.pdf', site: 'IT', author: 'Hugo Lima', daysAgo: 40, size: 2_400_000, text: 'How to install and connect the VPN client from home.' },
+  { name: 'Annual Report', site: 'Corporate Communications', author: 'Ana Silva', daysAgo: 4, folder: true, text: 'Folder' },
+  { name: 'Annual Report 2026 Is Out.aspx', site: 'Corporate Communications', author: 'Ana Silva', daysAgo: 1, news: true, text: 'Our annual report for 2026 is now published: read the highlights from the year.' },
+  { name: 'Merger With Fabrikam Completed.aspx', site: 'Leadership', author: 'Paulo Sousa', daysAgo: 3, news: true, text: 'The merger with Fabrikam is complete. What it means for teams and customers.' },
+  { name: 'New Office In Porto.aspx', site: 'Corporate Communications', author: 'Inês Duarte', daysAgo: 8, news: true, text: 'We are opening a new office in Porto in the spring.' },
+  { name: 'Holiday Calendar 2027.aspx', site: 'HR', author: 'Sofia Martins', daysAgo: 15, news: true, text: 'Public holidays and office closures for 2027.' },
+  { name: 'Onboarding Hub.aspx', site: 'HR', author: 'Sofia Martins', daysAgo: 20, text: 'Everything new joiners need: onboarding checklist, IT setup and first week agenda.' },
+  { name: 'IT Help And VPN.aspx', site: 'IT', author: 'Hugo Lima', daysAgo: 35, text: 'IT help desk, VPN access and device setup.' },
+  { name: 'Finance Team.aspx', site: 'Finance', author: 'Tomás Ribeiro', daysAgo: 60, text: 'Who we are, budget calendar and how to request a purchase order.' },
   { name: 'Budget Forecast 2027.xlsx', site: 'Finance', author: 'John Doe', email: 'john.doe@contoso.com', daysAgo: 6, text: 'Budget forecast for 2027 by cost centre, with assumptions.' },
   { name: 'Budget Approval Workflow.docx', site: 'Finance', author: 'John Doe', email: 'john.doe@contoso.com', daysAgo: 25, text: 'How budget requests are reviewed and approved.' },
   { name: 'Sales Budget Q1.xlsx', site: 'Sales', author: 'John Doe', email: 'jdoe@contoso.com', daysAgo: 8, text: 'Sales budget and quota split for the first quarter.' },
   { name: 'IT Budget – Licences.xlsx', site: 'IT', author: 'John Doe', email: 'john.doe2@contoso.com', daysAgo: 15, text: 'IT budget for software licences and renewals.' }
 ];
 
-const EXT_BY_DOC: (d: IDoc) => string = (d) => /\.([a-z0-9]+)$/i.exec(d.name)?.[1].toLowerCase() ?? '';
+const EXT_BY_DOC: (d: IDoc) => string = (d) => (d.folder ? '' : /\.([a-z0-9]+)$/i.exec(d.name)?.[1].toLowerCase() ?? '');
+
+const SIZE_BY_EXT: Record<string, number> = { pdf: 850_000, docx: 60_000, xlsx: 240_000, pptx: 4_800_000, aspx: 30_000 };
+const sizeOf = (d: IDoc): number => d.size ?? SIZE_BY_EXT[EXT_BY_DOC(d)] ?? 0;
+const DEPARTMENT_BY_SITE: Record<string, string> = {
+  'Corporate Communications': 'Communications', Finance: 'Finance', 'Investor Relations': 'Finance', Legal: 'Legal',
+  Sales: 'Sales', HR: 'People', Marketing: 'Marketing', Leadership: 'Executive', Operations: 'Operations', IT: 'IT'
+};
+const departmentOf = (d: IDoc): string => d.department ?? DEPARTMENT_BY_SITE[d.site] ?? 'Other';
+
+interface IMail { subject: string; from: string; daysAgo: number; body: string }
+interface IChat { from: string; daysAgo: number; text: string; channel?: string }
+interface IKb { title: string; summary: string; daysAgo: number }
+interface IAnswer { kind: 'bookmark' | 'acronym'; title: string; description?: string; url?: string; standsFor?: string; keywords: string }
+
+const MAILS: IMail[] = [
+  { subject: 'Q3 budget review – final numbers', from: 'Tomás Ribeiro', daysAgo: 1, body: 'Attached are the final numbers for the Q3 budget review. Please confirm by Friday.' },
+  { subject: 'Re: Budget 2027 draft', from: 'Marco Rossi', daysAgo: 4, body: 'Thanks, the budget draft looks good. Two comments on travel costs.' },
+  { subject: 'Annual report: last proofreading round', from: 'Ana Silva', daysAgo: 6, body: 'The annual report goes to print next week, please send any corrections today.' },
+  { subject: 'VPN maintenance this weekend', from: 'Hugo Lima', daysAgo: 9, body: 'The VPN will be unavailable on Saturday from 22:00 to 02:00 for maintenance.' }
+];
+const CHATS: IChat[] = [
+  { from: 'Carla Mendes', daysAgo: 0, channel: 'Sales › General', text: 'Can someone share the latest budget for the Q1 campaign?' },
+  { from: 'Tomás Ribeiro', daysAgo: 2, text: 'I updated the budget sheet, the travel line is now split by region.' },
+  { from: 'Ana Silva', daysAgo: 5, channel: 'Comms › Annual report', text: 'Annual report cover is approved 🎉 sending to the printer tomorrow.' }
+];
+const KB: IKb[] = [
+  { title: 'Reset your VPN password', summary: 'Use the self-service portal to reset the VPN password, then reconnect the client.', daysAgo: 12 },
+  { title: 'VPN client does not connect', summary: 'Check the client version, your network and the MFA prompt before opening a ticket.', daysAgo: 30 },
+  { title: 'Request a new laptop', summary: 'Laptops are refreshed every three years. Request one from the IT portal.', daysAgo: 50 },
+  { title: 'Expense report approval flow', summary: 'How expense reports are approved and when they are paid.', daysAgo: 70 }
+];
+const ANSWERS: IAnswer[] = [
+  { kind: 'bookmark', title: 'VPN portal', description: 'Connect to the corporate network from home.', url: 'https://vpn.contoso.com', keywords: 'vpn remote access' },
+  { kind: 'acronym', title: 'VPN', standsFor: 'Virtual Private Network', keywords: 'vpn' },
+  { kind: 'bookmark', title: 'Budget planning tool', description: 'Enter and track your cost centre budget.', url: 'https://budget.contoso.com', keywords: 'budget forecast' },
+  { kind: 'acronym', title: 'OKR', standsFor: 'Objectives and Key Results', keywords: 'okr goals' }
+];
+/** Misspellings the fake speller corrects. */
+const SPELLER: Record<string, string> = { budgt: 'budget', anual: 'annual', reprot: 'report', polcy: 'policy', onbording: 'onboarding' };
+
+function matchesTerms(text: string, q: string): boolean {
+  const terms: string[] = q.toLowerCase().replace(/"/g, '').split(/\s+/).filter((t) => t && t !== '*');
+  return terms.length === 0 || terms.some((t) => text.toLowerCase().indexOf(t) !== -1);
+}
 
 function isoDaysAgo(days: number): string {
   const d: Date = new Date();
@@ -100,8 +161,19 @@ function thumbnailFor(d: IDoc): string {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
 
-function container(total: number, from: number, size: number, hits: any[], aggregations?: any[]): any {
-  return { value: [{ hitsContainers: [{ total, moreResultsAvailable: from + size < total, hits, aggregations }] }] };
+function container(total: number, from: number, size: number, hits: any[], aggregations?: any[], queryAlterationResponse?: any): any {
+  return { value: [{ hitsContainers: [{ total, moreResultsAvailable: from + size < total, hits, aggregations }], queryAlterationResponse }] };
+}
+
+/** A Graph speller suggestion for known misspellings, shaped like the docs' example. */
+function alteration(kql: string): any {
+  let altered: string = kql;
+  for (const [wrong, right] of Object.entries(SPELLER)) {
+    altered = altered.replace(new RegExp(`\\b${wrong}\\b`, 'gi'), right);
+  }
+  return altered === kql
+    ? undefined
+    : { originalQueryString: kql, queryAlteration: { alteredQueryString: altered }, queryAlterationType: 'Suggestion' };
 }
 
 export interface IMockOptions {
@@ -141,6 +213,44 @@ export function createMockGraph(options: IMockOptions = {}): GraphPost {
     const kql: string = req.query.queryString;
     const entity: string = req.entityTypes[0];
 
+    if (entity === 'bookmark' || entity === 'acronym') {
+      const found: IAnswer[] = ANSWERS.filter((a) => matchesTerms(`${a.title} ${a.keywords}`, kql) && kql.trim() !== '*');
+      return {
+        value: [{
+          hitsContainers: (['bookmark', 'acronym'] as const).map((kind) => ({
+            total: found.filter((a) => a.kind === kind).length,
+            hits: found.filter((a) => a.kind === kind).map((a, i) => ({
+              hitId: `${kind}-${i}`,
+              resource: { '@odata.type': `#microsoft.graph.search.${kind}`, displayName: a.title, description: a.description, webUrl: a.url, standsFor: a.standsFor }
+            }))
+          }))
+        }]
+      };
+    }
+    if (entity === 'message') {
+      const found: IMail[] = MAILS.filter((m) => matchesTerms(`${m.subject} ${m.body}`, kql));
+      return container(found.length, req.from, req.size, found.slice(req.from, req.from + req.size).map((m, i) => ({
+        hitId: `mail-${i}`,
+        summary: highlight(m.body, kql.split(/\s+/).filter((t) => t.length > 1)),
+        resource: { subject: m.subject, from: { emailAddress: { name: m.from } }, receivedDateTime: isoDaysAgo(m.daysAgo), webLink: `https://outlook.office.com/mail/id/${i}` }
+      })));
+    }
+    if (entity === 'chatMessage') {
+      const found: IChat[] = CHATS.filter((c) => matchesTerms(c.text, kql));
+      return container(found.length, req.from, req.size, found.slice(req.from, req.from + req.size).map((c, i) => ({
+        hitId: `chat-${i}`,
+        summary: highlight(c.text, kql.split(/\s+/).filter((t) => t.length > 1)),
+        resource: { subject: c.channel, from: { emailAddress: { name: c.from } }, createdDateTime: isoDaysAgo(c.daysAgo), webUrl: `https://teams.microsoft.com/l/message/${i}` }
+      })));
+    }
+    if (entity === 'externalItem') {
+      const found: IKb[] = KB.filter((k) => matchesTerms(`${k.title} ${k.summary}`, kql));
+      return container(found.length, req.from, req.size, found.slice(req.from, req.from + req.size).map((k, i) => ({
+        hitId: `kb-${i}`,
+        resource: { properties: { title: k.title, url: `https://kb.contoso.com/articles/${i + 1}`, summary: k.summary, updated: isoDaysAgo(k.daysAgo) } }
+      })));
+    }
+
     if (entity === 'person') {
       const q: string = kql === '*' ? '' : kql.toLowerCase();
       const found: IPerson[] = PEOPLE.filter((p) => !q || `${p.name} ${p.title} ${p.department} ${p.topics}`.toLowerCase().split(/\s+/).some((w) => q.split(/\s+/).some((t) => w.indexOf(t) === 0)));
@@ -165,6 +275,12 @@ export function createMockGraph(options: IMockOptions = {}): GraphPost {
     const author: string | undefined = /DisplayAuthor:"([^"]+)"/.exec(kql)?.[1];
     const authorEmail: string | undefined = /AuthorOWSUSER:"([^"]+)"/.exec(kql)?.[1];
     const since: string | undefined = /LastModifiedTime>=(\d{4}-\d{2}-\d{2})/.exec(kql)?.[1];
+    const documentsOnly: boolean = /IsDocument:true/.test(kql);
+    const newsOnly: boolean = /(^|[^T] )PromotedState:2/.test(kql);
+    const noNews: boolean = /NOT PromotedState:2/.test(kql);
+    const minSize: number = Number(/Size>=(\d+)/.exec(kql)?.[1] ?? 0);
+    const maxSize: number = Number(/Size<(\d+)/.exec(kql)?.[1] ?? Infinity);
+    const department: string | undefined = /RefinableString00:"([^"]+)"/.exec(kql)?.[1];
     const until: string | undefined = /LastModifiedTime<=(\d{4}-\d{2}-\d{2})/.exec(kql)?.[1];
 
     let docs: IDoc[] = DOCS.filter((d) => {
@@ -174,6 +290,11 @@ export function createMockGraph(options: IMockOptions = {}): GraphPost {
       if (types.length && types.indexOf(EXT_BY_DOC(d)) === -1) return false;
       if (site && d.site.toLowerCase() !== site.toLowerCase()) return false;
       if (author && d.author.toLowerCase() !== author.toLowerCase()) return false;
+      if (documentsOnly && d.folder) return false;
+      if (newsOnly && !d.news) return false;
+      if (noNews && d.news) return false;
+      if (sizeOf(d) < minSize || sizeOf(d) >= maxSize) return false;
+      if (department && departmentOf(d) !== department) return false;
       if (authorEmail && (d.email ?? '').toLowerCase() !== authorEmail) return false;
       if (since && day < since) return false;
       if (until && day > until) return false;
@@ -197,17 +318,19 @@ export function createMockGraph(options: IMockOptions = {}): GraphPost {
           webUrl: `${TENANT}/sites/${encodeURIComponent(d.site.replace(/\s/g, ''))}/Shared%20Documents/${encodeURIComponent(d.name)}`,
           lastModifiedDateTime: isoDaysAgo(d.daysAgo),
           lastModifiedBy: { user: { displayName: d.author } },
+          size: sizeOf(d),
           parentReference: { driveId: 'mock-drive' },
           listItem: { fields: { siteTitle: d.site } }
         }
       })),
       req.aggregations
-        ? [
-            { field: 'FileType', buckets: bucketize(docs, EXT_BY_DOC) },
-            { field: 'SiteTitle', buckets: bucketize(docs, (d) => d.site) },
-            { field: 'DisplayAuthor', buckets: bucketize(docs, (d) => d.author) }
-          ]
-        : undefined
+        ? req.aggregations.map((a: any) => {
+            const key: (d: IDoc) => string =
+              a.field === 'FileType' ? EXT_BY_DOC : a.field === 'SiteTitle' ? (d) => d.site : a.field === 'DisplayAuthor' ? (d) => d.author : departmentOf;
+            return { field: a.field, buckets: bucketize(docs.filter((d) => key(d)), key) };
+          })
+        : undefined,
+      req.queryAlterationOptions ? alteration(kql) : undefined
     );
   };
 }

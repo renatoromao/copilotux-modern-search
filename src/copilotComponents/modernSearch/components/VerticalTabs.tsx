@@ -1,9 +1,20 @@
 import * as React from 'react';
 import { Tab, TabList, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
-import { DocumentMultiple20Regular, Globe20Regular, People20Regular } from '@fluentui/react-icons';
+import {
+  Chat20Regular,
+  DatabaseSearch20Regular,
+  DocumentMultiple20Regular,
+  DocumentOnePage20Regular,
+  Globe20Regular,
+  Mail20Regular,
+  News20Regular,
+  People20Regular
+} from '@fluentui/react-icons';
 
-import { VERTICALS, type Vertical } from '../models/ISearchProps';
+import type { BuiltInVertical, Vertical } from '../models/ISearchProps';
 import type { VerticalCounts } from '../models/ISearchResult';
+import { availableVerticals } from '../services/verticals';
+import { isBuiltIn, type ISearchSettings } from '../settings/searchSettings';
 import { verticalLabel } from './filterLabels';
 import type { IStrings } from './IModernSearchProps';
 
@@ -21,10 +32,14 @@ const useStyles = makeStyles({
   countSelected: { backgroundColor: tokens.colorBrandBackground2, color: tokens.colorBrandForeground2 }
 });
 
-const ICONS: Record<Vertical, React.ReactElement> = {
+const ICONS: Record<BuiltInVertical, React.ReactElement> = {
   documents: <DocumentMultiple20Regular />,
+  news: <News20Regular />,
+  pages: <DocumentOnePage20Regular />,
   people: <People20Regular />,
-  sites: <Globe20Regular />
+  sites: <Globe20Regular />,
+  messages: <Mail20Regular />,
+  chat: <Chat20Regular />
 };
 
 export interface IVerticalTabsProps {
@@ -32,9 +47,10 @@ export interface IVerticalTabsProps {
   counts: VerticalCounts;
   onChange: (vertical: Vertical) => void;
   strings: IStrings;
+  settings: ISearchSettings;
 }
 
-/** Documents · People · Sites, with result counts, in the style of PnP Modern Search verticals. */
+/** The verticals from the settings, with result counts, in the style of PnP Modern Search verticals. */
 export function VerticalTabs(p: IVerticalTabsProps): React.ReactElement {
   const styles = useStyles();
   return (
@@ -43,11 +59,11 @@ export function VerticalTabs(p: IVerticalTabsProps): React.ReactElement {
       onTabSelect={(_e, data) => p.onChange(data.value as Vertical)}
       aria-label={p.strings.VerticalsLabel}
     >
-      {VERTICALS.map((v) => {
+      {availableVerticals(p.settings).map((v) => {
         const count: number | undefined = p.counts[v];
         return (
-          <Tab key={v} value={v} icon={ICONS[v]}>
-            {verticalLabel(v, p.strings)}
+          <Tab key={v} value={v} icon={isBuiltIn(v) ? ICONS[v] : <DatabaseSearch20Regular />}>
+            {verticalLabel(v, p.strings, p.settings)}
             {count !== undefined && (
               <span className={mergeClasses(styles.count, v === p.value && styles.countSelected)}>{count.toLocaleString()}</span>
             )}

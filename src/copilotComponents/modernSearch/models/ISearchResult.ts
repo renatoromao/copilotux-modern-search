@@ -1,6 +1,6 @@
 import type { Vertical } from './ISearchProps';
 
-export type ResultKind = 'document' | 'person' | 'site';
+export type ResultKind = 'document' | 'person' | 'site' | 'message' | 'external';
 
 export interface ISearchResult {
   id: string;
@@ -32,11 +32,31 @@ export interface ISearchResult {
   officeLocation?: string;
   phone?: string;
 
-  // Sites
+  // Sites and Graph connector items
   description?: string;
+
+  // Messages
+  /** "mail" for Outlook, "teams" for Teams chat and channel messages. */
+  messageSource?: 'mail' | 'teams';
+
+  // Graph connector items
+  /** Label of the connector the item came from, e.g. "Knowledge base". */
+  sourceLabel?: string;
 }
 
-export type RefinerField = 'FileType' | 'SiteTitle' | 'DisplayAuthor';
+/** A managed property used as a refiner, e.g. "FileType" or "RefinableString00". */
+export type RefinerField = string;
+
+/** Bookmarks and acronyms shown above the results (Graph search answers). */
+export interface IPromotedResult {
+  id: string;
+  kind: 'bookmark' | 'acronym';
+  title: string;
+  description?: string;
+  webUrl?: string;
+  /** Acronyms only: what the acronym stands for. */
+  standsFor?: string;
+}
 
 export interface IRefinerBucket {
   key: string;
@@ -53,6 +73,8 @@ export interface ISearchResponse {
   total: number;
   moreResultsAvailable: boolean;
   refiners: IRefiner[];
+  /** "Did you mean": corrected search terms, when Graph suggests a spelling fix. */
+  suggestion?: string;
 }
 
 export type VerticalCounts = Partial<Record<Vertical, number>>;

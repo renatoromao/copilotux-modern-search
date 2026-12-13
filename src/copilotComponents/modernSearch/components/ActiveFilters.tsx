@@ -5,6 +5,7 @@ import type { INormalizedSearchProps } from '../models/ISearchProps';
 import { format } from '../services/textUtils';
 import { activeFilters, type IActiveFilter } from './filterLabels';
 import type { IStrings } from './IModernSearchProps';
+import type { ISearchSettings } from '../settings/searchSettings';
 
 const useStyles = makeStyles({
   root: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: tokens.spacingHorizontalS },
@@ -15,6 +16,7 @@ export interface IActiveFiltersProps {
   props: INormalizedSearchProps;
   strings: IStrings;
   locale?: string;
+  settings: ISearchSettings;
   /** When set, pills are dismissible. */
   onRemove?: (key: string) => void;
   onClearAll?: () => void;
@@ -22,7 +24,7 @@ export interface IActiveFiltersProps {
 
 export function ActiveFilters(p: IActiveFiltersProps): React.ReactElement {
   const styles = useStyles();
-  const filters: IActiveFilter[] = activeFilters(p.props, p.strings, p.locale);
+  const filters: IActiveFilter[] = activeFilters(p.props, p.strings, p.locale, p.settings);
   if (filters.length === 0) {
     return <></>;
   }

@@ -16,9 +16,8 @@ const useStyles = makeStyles({
     alignItems: 'center',
     gap: tokens.spacingHorizontalM,
     borderRadius: tokens.borderRadiusLarge,
-    transitionProperty: 'background-color, box-shadow',
+    transitionProperty: 'background-color, border-color',
     transitionDuration: tokens.durationFaster,
-    // Reveal the actions on hover or keyboard focus.
     ':hover .ms-actions': { opacity: 1 },
     ':focus-within .ms-actions': { opacity: 1 }
   },
@@ -30,8 +29,8 @@ const useStyles = makeStyles({
     alignItems: 'flex-start',
     padding: `${tokens.spacingVerticalM} ${tokens.spacingHorizontalL}`,
     backgroundColor: tokens.colorNeutralBackground1,
-    boxShadow: tokens.shadow2,
-    ':hover': { boxShadow: tokens.shadow8 }
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+    ':hover': { border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke1Hover}`, backgroundColor: tokens.colorNeutralBackground1Hover }
   },
   body: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0, flexGrow: 1 },
   title: {

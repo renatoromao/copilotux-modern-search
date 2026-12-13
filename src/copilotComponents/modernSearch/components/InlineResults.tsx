@@ -3,15 +3,18 @@ import { Button, makeStyles, tokens } from '@fluentui/react-components';
 import { ArrowMaximize20Regular } from '@fluentui/react-icons';
 
 import type { INormalizedSearchProps } from '../models/ISearchProps';
-import type { ISearchResponse, ISearchResult } from '../models/ISearchResult';
+import type { IPromotedResult, ISearchResponse, ISearchResult } from '../models/ISearchResult';
+import type { ISearchSettings } from '../settings/searchSettings';
 import { ActiveFilters } from './ActiveFilters';
 import { AuthorMatches } from './AuthorMatches';
 import { QueryDetails } from './QueryDetails';
 import { format } from '../services/textUtils';
-import { hasFilters } from './filterLabels';
+import { emptyTitle, hasFilters, verticalLabel } from './filterLabels';
 import type { IHostActions, IStrings } from './IModernSearchProps';
+import { ItemCard } from './ItemCard';
 import { PersonCard } from './PersonCard';
 import { ResultCard } from './ResultCard';
+import { PromotedResults, SpellingSuggestion } from './SearchAssist';
 import { SiteCard } from './SiteCard';
 import { ResultsHeader } from './ResultsHeader';
 import { EmptyView, ErrorView, LoadingView } from './StatusViews';
@@ -46,6 +49,9 @@ export interface IInlineResultsProps {
   onRetry: () => void;
   authorMatches: ISearchResult[];
   onPickAuthor: (person: ISearchResult) => void;
+  promoted: IPromotedResult[];
+  onApplySuggestion: (query: string) => void;
+  settings: ISearchSettings;
   canGoFullScreen: boolean;
   onSeeAll: () => void;
   host: IHostActions;
@@ -64,14 +70,15 @@ export function InlineResults(p: IInlineResultsProps): React.ReactElement {
   } else if (!data) {
     body = <LoadingView strings={strings} rows={3} variant="compact" />;
   } else if (data.results.length === 0) {
-    const title: string = props.vertical === 'people' ? strings.EmptyTitlePeople : props.vertical === 'sites' ? strings.EmptyTitleSites : strings.EmptyTitle;
-    body = <EmptyView strings={{ ...strings, EmptyTitle: title }} filtered={hasFilters(props)} />;
+    body = <EmptyView strings={{ ...strings, EmptyTitle: emptyTitle(props.vertical, strings) }} filtered={hasFilters(props)} />;
   } else {
     body = (
       <div className={styles.list} role="list" aria-label={strings.ResultListLabel} aria-busy={state.status === 'loading'}>
         {data.results.slice(0, INLINE_PAGE_SIZE).map((r) =>
           r.kind === 'person' ? (
             <PersonCard key={r.id} result={r} strings={strings} host={p.host} variant="compact" />
+          ) : r.kind === 'message' || r.kind === 'external' ? (
+            <ItemCard key={r.id} result={r} strings={strings} locale={p.locale} host={p.host} variant="compact" />
           ) : r.kind === 'site' ? (
             <SiteCard key={r.id} result={r} strings={strings} locale={p.locale} host={p.host} variant="compact" />
           ) : (
@@ -88,11 +95,13 @@ export function InlineResults(p: IInlineResultsProps): React.ReactElement {
   return (
     <div className={styles.root}>
       <div className={styles.header}>
-        <ResultsHeader query={props.query} total={data?.total} strings={strings} size="medium" />
-        <ActiveFilters props={props} strings={strings} locale={p.locale} />
-        <QueryDetails props={props} strings={strings} />
+        <ResultsHeader query={props.query || (props.vertical === 'documents' ? '' : verticalLabel(props.vertical, strings, p.settings))} total={data?.total} strings={strings} size="medium" />
+        <ActiveFilters props={props} strings={strings} locale={p.locale} settings={p.settings} />
+        <QueryDetails props={props} strings={strings} settings={p.settings} />
       </div>
       <AuthorMatches author={props.author} matches={p.authorMatches} onPick={p.onPickAuthor} strings={strings} />
+      <SpellingSuggestion suggestion={data?.suggestion} onApply={p.onApplySuggestion} strings={strings} />
+      <PromotedResults results={p.promoted} host={p.host} strings={strings} />
       {body}
       {showFooter && (
         <div className={styles.footer}>

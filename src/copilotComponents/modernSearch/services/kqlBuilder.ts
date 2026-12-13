@@ -1,14 +1,17 @@
 import {
   DATE_RANGES,
   LAYOUTS,
+  SIZE_RANGES,
   SORT_OPTIONS,
-  VERTICALS,
   type DateRange,
   type INormalizedSearchProps,
   type Layout,
+  type SizeRange,
   type SortBy,
   type Vertical
 } from '../models/ISearchProps';
+import { SEARCH_SETTINGS, textRefiners, type ISearchSettings } from '../settings/searchSettings';
+import { availableVerticals } from './verticals';
 
 const MAX_QUERY_LENGTH: number = 200;
 const MAX_FILE_TYPES: number = 10;
@@ -105,11 +108,28 @@ export function normalizeEmail(value: unknown): string {
   return email.length <= 200 && EMAIL_PATTERN.test(email) ? email : '';
 }
 
+/** Keeps only values for the custom refiners in the settings, sanitized. */
+export function normalizeRefinements(value: unknown, settings: ISearchSettings): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+    return out;
+  }
+  const input: Record<string, unknown> = value as Record<string, unknown>;
+  for (const { field } of textRefiners(settings)) {
+    const text: string = sanitizeText(input[field], 100);
+    if (text) {
+      out[field] = text;
+    }
+  }
+  return out;
+}
+
 /**
  * Validates the raw tool arguments sent by the agent. Anything malformed is
  * dropped rather than rejected, so a partially wrong call still searches.
+ * Verticals not enabled in the settings fall back to documents.
  */
-export function normalizeProps(raw: unknown): INormalizedSearchProps {
+export function normalizeProps(raw: unknown, settings: ISearchSettings = SEARCH_SETTINGS): INormalizedSearchProps {
   const input: Record<string, unknown> =
     raw !== null && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
   const query: string = sanitizeText(input.query);
@@ -121,7 +141,7 @@ export function normalizeProps(raw: unknown): INormalizedSearchProps {
   const custom: boolean = !!(modifiedFrom || modifiedTo);
   return {
     query: query === '*' ? '' : query,
-    vertical: pickEnum<Vertical>(input.vertical, VERTICALS, 'documents'),
+    vertical: pickEnum<Vertical>(input.vertical, availableVerticals(settings), 'documents'),
     fileTypes: normalizeFileTypes(input.fileTypes),
     site: sanitizeText(input.site, 400),
     author: sanitizeText(input.author, 100),
@@ -129,6 +149,8 @@ export function normalizeProps(raw: unknown): INormalizedSearchProps {
     dateRange: custom ? 'custom' : pickEnum<DateRange>(input.dateRange, DATE_RANGES, 'any'),
     modifiedFrom,
     modifiedTo,
+    size: pickEnum<SizeRange>(input.size, SIZE_RANGES, 'any'),
+    refinements: normalizeRefinements(input.refinements, settings),
     sortBy: pickEnum<SortBy>(input.sortBy, SORT_OPTIONS, 'relevance'),
     layout: pickEnum<Layout>(input.layout, LAYOUTS, 'list')
   };
@@ -200,35 +222,85 @@ export function dateClauses(props: INormalizedSearchProps, now?: Date): string[]
   return start ? [`LastModifiedTime>=${start}`] : [];
 }
 
-export interface IKqlOptions {
-  /** Reference date for relative ranges. Defaults to now. */
-  now?: Date;
+const KB: number = 1024;
+const MB: number = 1024 * KB;
+
+/** Byte bounds [from, to) of each size bucket. */
+export const SIZE_BOUNDS: Record<Exclude<SizeRange, 'any'>, [number | undefined, number | undefined]> = {
+  small: [undefined, 100 * KB],
+  medium: [100 * KB, MB],
+  large: [MB, 10 * MB],
+  huge: [10 * MB, undefined]
+};
+
+export function sizeClauses(size: SizeRange): string[] {
+  if (size === 'any') {
+    return [];
+  }
+  const [from, to] = SIZE_BOUNDS[size];
+  const clauses: string[] = [];
+  if (from !== undefined) {
+    clauses.push(`Size>=${from}`);
+  }
+  if (to !== undefined) {
+    clauses.push(`Size<${to}`);
+  }
+  return clauses;
+}
+
+/** Clauses for the custom refiners, e.g. RefinableString00:"Finance". */
+export function refinementClauses(refinements: Record<string, string>): string[] {
+  return Object.keys(refinements)
+    .filter((field) => /^[A-Za-z][A-Za-z0-9_]{0,63}$/.test(field) && refinements[field])
+    .map((field) => `${field}:"${sanitizeText(refinements[field], 100)}"`);
 }
 
 /**
- * Builds the query string for the props' vertical. People and sites only use
- * the free text: file, author and date filters apply to documents.
+ * News posts are site pages promoted to news (PromotedState:2); other pages
+ * are the remaining .aspx files. These are SharePoint managed properties, not
+ * documented by Graph itself: check them in the tenant.
+ */
+export const NEWS_CLAUSES: string[] = ['FileType:aspx', 'PromotedState:2'];
+export const PAGE_CLAUSES: string[] = ['FileType:aspx', 'NOT PromotedState:2'];
+/** Leaves folders and libraries out (documented in the Graph files search examples). */
+export const DOCUMENTS_ONLY_CLAUSE: string = 'IsDocument:true';
+
+export interface IKqlOptions {
+  /** Reference date for relative ranges. Defaults to now. */
+  now?: Date;
+  /** Defaults to the tenant settings. */
+  settings?: ISearchSettings;
+}
+
+/**
+ * Builds the query string for the props' vertical. People, sites, messages
+ * and connectors only use the free text: the filters apply to documents,
+ * news and pages.
  */
 export function buildQueryString(props: INormalizedSearchProps, options: IKqlOptions = {}): string {
-  if (props.vertical === 'people') {
-    return props.query || '*';
+  switch (props.vertical) {
+    case 'documents':
+    case 'news':
+    case 'pages':
+      return buildKql(props, options);
+    case 'sites':
+      return props.query ? `"${props.query}"` : '*';
+    default:
+      return props.query || '*';
   }
-  if (props.vertical === 'sites') {
-    return props.query ? `"${props.query}"` : '*';
-  }
-  return buildKql(props, options);
 }
 
 /**
  * Builds the final document KQL from normalized props.
- * Example: "annual report" AND (FileType:pdf) AND LastModifiedTime>=2026-11-13
+ * Example: "annual report" AND (FileType:pdf) AND LastModifiedTime>=2026-11-13 AND IsDocument:true
  */
 export function buildKql(props: INormalizedSearchProps, options: IKqlOptions = {}): string {
   const parts: string[] = [];
   if (props.query) {
     parts.push(`"${props.query}"`);
   }
-  const types: string = fileTypeClause(props.fileTypes);
+  // News and pages are always .aspx: a file type filter only applies to documents.
+  const types: string = props.vertical === 'documents' ? fileTypeClause(props.fileTypes) : '';
   if (types) {
     parts.push(types);
   }
@@ -241,5 +313,14 @@ export function buildKql(props: INormalizedSearchProps, options: IKqlOptions = {
     parts.push(author);
   }
   parts.push(...dateClauses(props, options.now));
+  parts.push(...sizeClauses(props.size));
+  parts.push(...refinementClauses(props.refinements));
+  if (props.vertical === 'news') {
+    parts.push(...NEWS_CLAUSES);
+  } else if (props.vertical === 'pages') {
+    parts.push(...PAGE_CLAUSES);
+  } else if ((options.settings ?? SEARCH_SETTINGS).documentsOnly) {
+    parts.push(DOCUMENTS_ONLY_CLAUSE);
+  }
   return parts.length > 0 ? parts.join(' AND ') : '*';
 }

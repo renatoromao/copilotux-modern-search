@@ -1,11 +1,17 @@
 import type { INormalizedSearchProps } from '../models/ISearchProps';
 import type { ISearchResult } from '../models/ISearchResult';
+import { normalizeSettings, type ISearchSettings } from '../settings/searchSettings';
 import {
   buildSearchRequest,
+  buildPromotedRequest,
   buildThumbnailBatch,
   describeQuery,
+  mapPromotedResponse,
   mapSearchResponse,
   matchingPeople,
+  refinerFields,
+  requestHeaders,
+  suggestedTerms,
   mapThumbnailBatch,
   SearchService,
   toSearchError,
@@ -14,7 +20,7 @@ import {
 
 const PROPS: INormalizedSearchProps = {
   query: 'annual report', vertical: 'documents', fileTypes: ['pdf'], site: '', author: '', authorEmail: '', dateRange: 'any',
-  modifiedFrom: '', modifiedTo: '', sortBy: 'relevance', layout: 'list'
+  modifiedFrom: '', modifiedTo: '', size: 'any', refinements: {}, sortBy: 'relevance', layout: 'list'
 };
 
 const GRAPH_RESPONSE = {
@@ -63,7 +69,8 @@ describe('buildSearchRequest', () => {
     const body: any = buildSearchRequest(PROPS, { from: 10, size: 10, includeRefiners: false }); // eslint-disable-line @typescript-eslint/no-explicit-any
     const request = body.requests[0];
     expect(request.entityTypes).toEqual(['driveItem']);
-    expect(request.query.queryString).toBe('"annual report" AND (FileType:pdf)');
+    expect(request.query.queryString).toBe('"annual report" AND (FileType:pdf) AND IsDocument:true');
+    expect(request.queryAlterationOptions).toEqual({ enableSuggestion: true, enableModification: false });
     expect(request.from).toBe(10);
     expect(request.size).toBe(10);
     expect(request.aggregations).toBeUndefined();
@@ -171,7 +178,13 @@ describe('people and sites', () => {
     const people: any = buildSearchRequest({ ...PROPS, vertical: 'people', query: 'Ana' }, { from: 0, size: 12, includeRefiners: true }); // eslint-disable-line @typescript-eslint/no-explicit-any
     expect(people.requests[0]).toEqual({ entityTypes: ['person'], query: { queryString: 'Ana' }, from: 0, size: 12 });
     const sites: any = buildSearchRequest({ ...PROPS, vertical: 'sites', query: 'finance' }, { from: 0, size: 10, includeRefiners: true }); // eslint-disable-line @typescript-eslint/no-explicit-any
-    expect(sites.requests[0]).toEqual({ entityTypes: ['site'], query: { queryString: '"finance"' }, from: 0, size: 10 });
+    expect(sites.requests[0]).toEqual({
+      entityTypes: ['site'],
+      query: { queryString: '"finance"' },
+      from: 0,
+      size: 10,
+      queryAlterationOptions: { enableSuggestion: true, enableModification: false }
+    });
   });
 
   it('maps people', () => {
@@ -230,7 +243,7 @@ describe('describeQuery', () => {
   it('shows the entity, KQL and sort sent to Graph', () => {
     expect(describeQuery({ ...PROPS, sortBy: 'modified' })).toEqual({
       entityType: 'driveItem',
-      queryString: '"annual report" AND (FileType:pdf)',
+      queryString: '"annual report" AND (FileType:pdf) AND IsDocument:true',
       sort: 'LastModifiedTime desc'
     });
     expect(describeQuery({ ...PROPS, vertical: 'people', query: 'power bi' })).toEqual({
@@ -287,3 +300,203 @@ describe('SearchService.findAuthors', () => {
     await expect(new SearchService(post, { maxRetries: 0 }).findAuthors('John Doe')).resolves.toEqual([]);
   });
 });
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+describe('PnP parity: requests', () => {
+  const SETTINGS: ISearchSettings = normalizeSettings({
+    queryTemplate: '{searchTerms} Path:"https://contoso.sharepoint.com/sites/hr"',
+    promotedResults: true,
+    verticals: ['documents', 'news', 'messages', 'chat', 'external:kb'],
+    externalSources: [{ key: 'kb', label: 'Knowledge base', connectionId: 'contosokb', fields: { title: 'title', url: 'url', description: 'summary', modified: 'updated' } }],
+    refiners: [{ kind: 'fileType' }, { kind: 'size' }, { kind: 'date' }, { kind: 'text', field: 'RefinableString00', label: 'Department' }]
+  });
+  const req = (props: Partial<typeof PROPS>, includeRefiners: boolean = false): any =>
+    (buildSearchRequest({ ...PROPS, ...props }, { from: 0, size: 50, includeRefiners }, SETTINGS) as any).requests[0];
+
+  it('applies the query template to templated verticals only', () => {
+    expect(req({}).query.queryTemplate).toBe('{searchTerms} Path:"https://contoso.sharepoint.com/sites/hr"');
+    expect(req({ vertical: 'messages' }).query.queryTemplate).toBeUndefined();
+    expect(req({ vertical: 'people' }).query.queryTemplate).toBeUndefined();
+  });
+
+  it('aggregates the configured refiners, without size and date', () => {
+    expect(req({}, true).aggregations.map((a: any) => a.field)).toEqual(['FileType', 'RefinableString00']);
+    expect(refinerFields(SETTINGS)).toEqual(['FileType', 'RefinableString00']);
+  });
+
+  it('caps messages at 25 and never sorts or aggregates them', () => {
+    const r = req({ vertical: 'messages', sortBy: 'modified' }, true);
+    expect(r).toMatchObject({ entityTypes: ['message'], size: 25, fields: ['subject', 'from', 'bodyPreview', 'receivedDateTime', 'webLink'] });
+    expect(r.sortProperties).toBeUndefined();
+    expect(r.aggregations).toBeUndefined();
+  });
+
+  it('asks Graph for chat messages with the Prefer header and no speller', () => {
+    const r = req({ vertical: 'chat' });
+    expect(r.entityTypes).toEqual(['chatMessage']);
+    expect(r.queryAlterationOptions).toBeUndefined();
+    expect(requestHeaders('chat', SETTINGS)).toEqual({ Prefer: 'include-unknown-enum-members' });
+    expect(requestHeaders('people', SETTINGS)).toEqual({ Prefer: 'include-unknown-enum-members' });
+    expect(requestHeaders('documents', SETTINGS)).toBeUndefined();
+  });
+
+  it('targets the connection for connector verticals', () => {
+    expect(req({ vertical: 'external:kb', query: 'vpn' })).toMatchObject({
+      entityTypes: ['externalItem'],
+      contentSources: ['/external/connections/contosokb'],
+      fields: ['title', 'url', 'summary', 'updated'],
+      query: { queryString: 'vpn' }
+    });
+  });
+
+  it('turns spelling suggestions off in the settings', () => {
+    const off: ISearchSettings = normalizeSettings({ spellingSuggestions: false });
+    expect((buildSearchRequest(PROPS, { from: 0, size: 10, includeRefiners: false }, off) as any).requests[0].queryAlterationOptions).toBeUndefined();
+    expect(req({ query: '' }).queryAlterationOptions).toBeUndefined();
+  });
+
+  it('describes template and source in the query panel', () => {
+    expect(describeQuery({ ...PROPS, vertical: 'external:kb', query: 'vpn' }, undefined, SETTINGS)).toEqual({
+      entityType: 'externalItem',
+      queryString: 'vpn',
+      queryTemplate: '{searchTerms} Path:"https://contoso.sharepoint.com/sites/hr"',
+      contentSource: '/external/connections/contosokb'
+    });
+  });
+
+  it('builds the bookmarks and acronyms request', () => {
+    expect(buildPromotedRequest('VPN')).toEqual({ requests: [{ entityTypes: ['bookmark', 'acronym'], query: { queryString: 'VPN' }, from: 0, size: 3 }] });
+  });
+});
+
+describe('PnP parity: responses', () => {
+  const SETTINGS: ISearchSettings = normalizeSettings({
+    verticals: ['documents', 'messages', 'chat', 'external:kb'],
+    externalSources: [{ key: 'kb', label: 'Knowledge base', connectionId: 'contosokb', fields: { title: 'title', url: 'url', description: 'summary', modified: 'updated' } }],
+    refiners: [{ kind: 'text', field: 'RefinableString00', label: 'Department' }]
+  });
+  const wrap = (hits: any[], extra: any = {}): any => ({ value: [{ hitsContainers: [{ total: hits.length, hits, ...extra }] }] });
+
+  it('maps Outlook messages', () => {
+    const r = mapSearchResponse(wrap([{
+      hitId: 'm1',
+      summary: 'The <c0>budget</c0> is approved<ddd/>',
+      resource: { subject: 'Q3 budget', from: { emailAddress: { name: 'Ana Silva' } }, receivedDateTime: '2026-12-01T10:00:00Z', webLink: 'https://outlook.office.com/m1' }
+    }]), 'messages', SETTINGS).results[0];
+    expect(r).toMatchObject({
+      kind: 'message', messageSource: 'mail', title: 'Q3 budget', author: 'Ana Silva',
+      modified: '2026-12-01T10:00:00Z', webUrl: 'https://outlook.office.com/m1', summaryHtml: 'The <mark>budget</mark> is approved…'
+    });
+  });
+
+  it('maps Teams messages, using the summary as the title when there is no subject', () => {
+    const r = mapSearchResponse(wrap([{
+      hitId: 'c1',
+      summary: 'Can you send the <c0>budget</c0> deck before the meeting tomorrow morning please',
+      resource: { from: { emailAddress: { name: 'Marco Rossi' } }, createdDateTime: '2026-12-02T09:00:00Z', webUrl: 'https://teams.microsoft.com/l/message/1' }
+    }]), 'chat', SETTINGS).results[0];
+    expect(r).toMatchObject({ kind: 'message', messageSource: 'teams', author: 'Marco Rossi', webUrl: 'https://teams.microsoft.com/l/message/1' });
+    expect(r.title).toBe('Can you send the budget deck before the meeting tomorrow morning please');
+  });
+
+  it('escapes a message body preview when there is no summary', () => {
+    const r = mapSearchResponse(wrap([{ resource: { subject: 'Hi', bodyPreview: '<b>x</b> & y' } }]), 'messages', SETTINGS).results[0];
+    expect(r.summaryHtml).toBe('x &amp; y');
+  });
+
+  it('maps connector items through the configured fields and skips unsafe URLs', () => {
+    const res = mapSearchResponse(wrap([
+      { hitId: 'e1', resource: { properties: { title: 'Reset your VPN', url: 'https://kb.contoso.com/1', summary: 'Steps to reset', updated: '2026-11-30T00:00:00Z' } } },
+      { hitId: 'e2', resource: { properties: { title: 'Bad', url: 'javascript:alert(1)' } } },
+      { hitId: 'e3', resource: { properties: { url: 'https://kb.contoso.com/3' } } }
+    ]), 'external:kb', SETTINGS);
+    expect(res.results).toHaveLength(1);
+    expect(res.results[0]).toMatchObject({
+      kind: 'external', title: 'Reset your VPN', webUrl: 'https://kb.contoso.com/1', sourceLabel: 'Knowledge base',
+      description: 'Steps to reset', modified: '2026-11-30T00:00:00Z'
+    });
+  });
+
+  it('maps custom refiners from the settings', () => {
+    const res = mapSearchResponse(wrap([], { aggregations: [
+      { field: 'RefinableString00', buckets: [{ key: 'Finance', count: 4 }] },
+      { field: 'FileType', buckets: [{ key: 'pdf', count: 1 }] }
+    ] }), 'documents', SETTINGS);
+    expect(res.refiners).toEqual([{ field: 'RefinableString00', buckets: [{ key: 'Finance', count: 4 }] }]);
+  });
+
+  describe('suggestedTerms', () => {
+    const alteration = (altered: string, type: string = 'Suggestion'): any => ({
+      value: [{ queryAlterationResponse: { originalQueryString: 'x', queryAlterationType: type, queryAlteration: { alteredQueryString: altered } } }]
+    });
+
+    it('takes the quoted phrase from the altered KQL', () => {
+      expect(suggestedTerms(alteration('"annual budget" AND (FileType:pdf) AND IsDocument:true'), 'anual budgt')).toBe('annual budget');
+    });
+
+    it('takes plain altered queries as they are', () => {
+      expect(suggestedTerms(alteration('quarterly budget', 'suggestion'), 'quartely budget')).toBe('quarterly budget');
+    });
+
+    it('ignores modifications, unchanged terms and KQL without a phrase', () => {
+      expect(suggestedTerms(alteration('"budget"', 'Modification'), 'budgt')).toBeUndefined();
+      expect(suggestedTerms(alteration('"Budget" AND IsDocument:true'), 'budget')).toBeUndefined();
+      expect(suggestedTerms(alteration('FileType:pdf'), 'budgt')).toBeUndefined();
+      expect(suggestedTerms({}, 'budgt')).toBeUndefined();
+      expect(suggestedTerms(alteration('"budget"'), '')).toBeUndefined();
+    });
+
+    it('is returned with the search response', () => {
+      expect(mapSearchResponse({ ...wrap([]), value: [{ ...wrap([]).value[0], ...alteration('"budget"').value[0] }] }, 'documents', SETTINGS, 'budgt').suggestion).toBe('budget');
+    });
+  });
+
+  it('maps bookmarks and acronyms defensively', () => {
+    const promoted = mapPromotedResponse({ value: [{ hitsContainers: [
+      { hits: [{ hitId: 'b1', resource: { '@odata.type': '#microsoft.graph.search.bookmark', displayName: 'VPN portal', description: 'Connect from home', webUrl: 'https://vpn.contoso.com' } }] },
+      { hits: [
+        { hitId: 'a1', resource: { '@odata.type': '#microsoft.graph.search.acronym', displayName: 'VPN', standsFor: 'Virtual Private Network' } },
+        { hitId: 'x', resource: { description: 'no title' } },
+        { hitId: 'b2', resource: { displayName: 'Bad link', webUrl: 'javascript:alert(1)' } }
+      ] }
+    ] }] });
+    expect(promoted).toEqual([
+      { id: 'b1', kind: 'bookmark', title: 'VPN portal', description: 'Connect from home', webUrl: 'https://vpn.contoso.com', standsFor: undefined },
+      { id: 'a1', kind: 'acronym', title: 'VPN', description: undefined, webUrl: undefined, standsFor: 'Virtual Private Network' },
+      { id: 'b2', kind: 'bookmark', title: 'Bad link', description: undefined, webUrl: undefined, standsFor: undefined }
+    ]);
+  });
+});
+
+describe('PnP parity: service', () => {
+  it('sends the Prefer header for people and chat', async () => {
+    const post = jest.fn<Promise<unknown>, Parameters<GraphPost>>(() => Promise.resolve({ value: [] }));
+    const settings: ISearchSettings = normalizeSettings({ verticals: ['documents', 'chat'] });
+    await new SearchService(post, { settings }).search({ ...PROPS, vertical: 'chat' }, { from: 0, size: 10, includeRefiners: false });
+    expect(post.mock.calls[0][2]).toEqual({ Prefer: 'include-unknown-enum-members' });
+    await new SearchService(post, { settings }).search(PROPS, { from: 0, size: 10, includeRefiners: false });
+    expect(post.mock.calls[1]).toHaveLength(2);
+  });
+
+  it('only asks for promoted results when they are turned on', async () => {
+    const post = jest.fn<Promise<unknown>, Parameters<GraphPost>>(() => Promise.resolve({ value: [{ hitsContainers: [{ hits: [{ resource: { displayName: 'VPN', standsFor: 'Virtual Private Network' } }] }] }] }));
+    await expect(new SearchService(post).getPromoted('VPN')).resolves.toEqual([]);
+    expect(post).not.toHaveBeenCalled();
+    const on = new SearchService(post, { settings: normalizeSettings({ promotedResults: true }) });
+    await expect(on.getPromoted('')).resolves.toEqual([]);
+    await expect(on.getPromoted('VPN')).resolves.toHaveLength(1);
+    expect(post.mock.calls[0][2]).toEqual({ Prefer: 'include-unknown-enum-members' });
+  });
+
+  it('never rejects for promoted results', async () => {
+    const post: GraphPost = () => Promise.reject(Object.assign(new Error('no'), { statusCode: 403 }));
+    await expect(new SearchService(post, { settings: normalizeSettings({ promotedResults: true }), maxRetries: 0 }).getPromoted('VPN')).resolves.toEqual([]);
+  });
+
+  it('skips verticals without a real total when counting', async () => {
+    const post = jest.fn<Promise<unknown>, Parameters<GraphPost>>(() => Promise.resolve({ value: [{ hitsContainers: [{ total: 7, hits: [] }] }] }));
+    const settings: ISearchSettings = normalizeSettings({ verticals: ['documents', 'messages', 'chat', 'news'] });
+    await expect(new SearchService(post, { settings }).countVerticals(PROPS)).resolves.toEqual({ documents: 7, news: 7 });
+  });
+});
+/* eslint-enable @typescript-eslint/no-explicit-any */

@@ -87,6 +87,19 @@ Today, when someone asks Copilot "where is contract X?", they get a text answer 
 | **Local preview** | Not planned (Workbench only) | `npm run preview`: the real UI with mock Graph data, no tenant needed | Needed to iterate on the design without a tenant |
 | **Test prompts** | 10 | 14 (people, sites, author and custom range, table) | New features |
 
+### 4.1 After v1.0: PnP Modern Search parity (v1.1)
+
+| Area | v1.0 | v1.1 | Notes |
+|---|---|---|---|
+| **Per-tenant configuration** | Hard-coded | `settings/searchSettings.ts` (`TENANT_SETTINGS`), validated by `normalizeSettings` | Copilot components have no property pane, so settings are compiled into the package |
+| **Query template** | None | `queryTemplate` sent as Graph `query.queryTemplate` | Only for entity types that support it (driveItem, site, externalItem) |
+| **Verticals** | Documents, People, Sites | Adds **News** and **Pages** (default), **Emails**, **Teams messages** and **Graph connectors** (opt-in) | Opt-in ones need extra permissions; Graph limits followed (message: size ≤ 25, no sort or aggregations; chatMessage: `Prefer` header) |
+| **Refiners** | File type, site, author, date | Adds **size** and **custom refiners** on refinable managed properties; order from the settings | Size uses fixed KQL ranges, no aggregation |
+| **Layouts** | List, table | Adds **cards** (thumbnail tiles) | |
+| **Search quality** | — | **Documents only** (`IsDocument:true`), **Did you mean** (Graph speller), **Recommended** bookmarks and acronyms (opt-in) | |
+| **Transparency** | — | **Show query** panel (entity, KQL, template, connector) and **ambiguous author** detection with a person picker (`AuthorOWSUSER`) | Answer to community feedback |
+| **Quality gate** | `npm run build` only | `npm test` with a **coverage gate**, `npm run verify`, **GitHub Actions CI** on every PR, and a **pre-push hook** | |
+
 ## 5. Architecture
 
 <p align="center"><img src="../assets/architecture-linkedin.png" alt="Copilot Modern Search architecture" width="600"></p>
@@ -283,7 +296,9 @@ npm run build        # bumps the version, runs lint and tests, packages the .spp
 
 | Check | Status |
 |---|---|
-| Unit tests (KQL, validation, Graph mapping, retry, counts, thumbnails, preview, filters, dates, paging) | ✅ 56 passing |
+| Unit tests (KQL, settings, verticals, Graph requests and mapping, speller, promoted results, retry, counts, thumbnails, preview, filters, dates, paging) | ✅ 120 passing |
+| Coverage gate (`services/`, `settings/`, `filterLabels.ts`) | ✅ above the minimum |
+| CI on pull requests (`.github/workflows/ci.yml`) | ✅ configured |
 | Lint | ✅ clean |
 | Local preview: inline and full screen, light and dark, en-US and pt-BR, narrow width, all verticals, table, preview panel, custom range | ✅ |
 | Deployed to the App Catalog | ✅ |
@@ -304,7 +319,9 @@ npm run build        # bumps the version, runs lint and tests, packages the .spp
 | Inline frame kept the loading height | Results and "See all" cut off | **Fixed** in `1.26.12.x`: the component reports its height with `requestSizeChangeAsync` |
 | `SiteTitle` or `DisplayAuthor` not refinable or not retrievable | Empty site or author refiners | Site names fall back to the URL; property names are constants (`SEARCH_FIELDS`, `AUTHOR_PROPERTY`) |
 | Preview iframe blocked by the host's content security policy | No embedded preview | Panel shows the thumbnail and a message; Open still works |
-| Search returns folders and items without an extension | Generic icons and noise in results | To review: consider filtering to documents only |
+| Search returns folders and items without an extension | Generic icons and noise in results | **Fixed** in v1.1: `documentsOnly` adds `IsDocument:true` |
+| News, pages and bookmark/acronym hits rely on undocumented details (`PromotedState`, hit shape) | Empty News/Pages tabs or Recommended box | Check in the tenant; news/pages clauses are constants in `kqlBuilder.ts`, the answers mapping is defensive |
+| Opt-in verticals need more permissions (`Mail.Read`, `Chat.Read`, `ChannelMessage.Read.All`, `ExternalItem.Read.All`, `Bookmark.Read.All`, `Acronym.Read.All`) | Admin approval needed | Off by default; README lists what to add |
 | Agent produces wrong arguments | Poor results | Zod descriptions, examples in the instructions, re-validation in the component, 14-prompt test set |
 | Graph throttling (429) | Intermittent errors | Retry with backoff and a friendly message |
 | Copilot licence required (also for the Workbench) | Limited audience | Stated in the README; the UI code can be reused as a web part |
@@ -314,10 +331,10 @@ npm run build        # bumps the version, runs lint and tests, packages the .spp
 
 1. **Validation:** redeploy, check the open items in section 14, run the 14 prompts and the user study.
 2. **Teams:** retest when Microsoft ships the fix for the Teams auth issue.
-3. **Per-tenant configuration:** query template, managed properties and refiners via solution properties.
-4. **More verticals:** News and pages, Teams messages, Outlook, Graph connectors, bookmarks and acronyms.
-5. **Templates and layouts:** cards and carousel, configurable fields, in the spirit of PnP layouts.
-6. **Search quality:** documents-only filter, "Did you mean", promoted results.
+3. ~~Per-tenant configuration~~, ~~more verticals~~, ~~cards layout~~, ~~documents-only, "Did you mean", promoted results~~: done in v1.1.
+4. **Runtime configuration:** read the settings from the tenant (e.g. a tenant property) instead of compiling them in.
+5. **Templates:** carousel and configurable fields per layout, in the spirit of PnP layouts.
+6. **More verticals:** calendar events (`event`), Q&A answers (`qna`).
 7. **Reuse beyond Copilot:** the same code base as a SharePoint web part, a Teams tab and an Outlook app.
 8. **Plug-in model:** appear in standard Copilot chat without switching agents, when Microsoft releases it.
 9. **Sharing:** README GIF, sample gallery submission, LinkedIn post, Substack article, Instagram carousel, X thread, video, and 2027 session submissions.

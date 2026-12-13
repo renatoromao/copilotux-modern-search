@@ -100,6 +100,28 @@ declare interface IModernSearchCopilotComponentStrings {
   AuthorPick: string;
   ModelContextQuery: string;
   ModelContextAmbiguous: string;
+  VerticalNews: string;
+  VerticalPages: string;
+  VerticalMessages: string;
+  VerticalChat: string;
+  SizeRefiner: string;
+  SizeAny: string;
+  SizeSmall: string;
+  SizeMedium: string;
+  SizeLarge: string;
+  SizeHuge: string;
+  AnyValue: string;
+  LayoutCards: string;
+  DidYouMean: string;
+  PromotedTitle: string;
+  AcronymStandsFor: string;
+  NoSubject: string;
+  EmptyTitleNews: string;
+  EmptyTitlePages: string;
+  EmptyTitleMessages: string;
+  EmptyTitleItems: string;
+  QueryTemplate: string;
+  QuerySource: string;
 
   ModelContextHeader: string;
 }

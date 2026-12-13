@@ -47,7 +47,7 @@ const useStyles = makeStyles({
     textAlign: 'center',
     color: tokens.colorNeutralForeground3
   },
-  thumb: { maxWidth: '100%', maxHeight: '320px', borderRadius: tokens.borderRadiusMedium, boxShadow: tokens.shadow8 }
+  thumb: { maxWidth: '100%', maxHeight: '320px', borderRadius: tokens.borderRadiusMedium, border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}` }
 });
 
 export interface IPreviewDrawerProps {

@@ -10,14 +10,15 @@ import {
 } from '@fluentui/react-components';
 
 import type { INormalizedSearchProps } from '../models/ISearchProps';
-import type { ISearchResponse, ISearchResult } from '../models/ISearchResult';
+import type { IPromotedResult, ISearchResponse, ISearchResult } from '../models/ISearchResult';
 import { describeQuery } from '../services/SearchService';
+import { SEARCH_SETTINGS, type ISearchSettings } from '../settings/searchSettings';
 import { format } from '../services/textUtils';
 import { FULLSCREEN_PAGE_SIZE, FullScreenSearch, pageSizeFor } from './FullScreenSearch';
 import type { IModernSearchProps, IStrings } from './IModernSearchProps';
 import { INLINE_PAGE_SIZE, InlineResults } from './InlineResults';
 import { useSearch } from './useSearch';
-import { useAuthorMatches } from './useSearchExtras';
+import { useAuthorMatches, usePromoted } from './useSearchExtras';
 
 /**
  * Short text for Copilot describing what is on screen (well under the 10 KB
@@ -27,7 +28,8 @@ export function describeResults(
   props: INormalizedSearchProps,
   data: ISearchResponse,
   strings: IStrings,
-  authorMatches: ISearchResult[] = []
+  authorMatches: ISearchResult[] = [],
+  settings: ISearchSettings = SEARCH_SETTINGS
 ): string {
   const lines: string[] = data.results
     .slice(0, FULLSCREEN_PAGE_SIZE)
@@ -35,12 +37,18 @@ export function describeResults(
       if (r.kind === 'person') {
         return `${i + 1}. ${r.name}${r.jobTitle ? `, ${r.jobTitle}` : ''}${r.email ? ` <${r.email}>` : ''}`;
       }
+      if (r.kind === 'message') {
+        return `${i + 1}. ${r.title}${r.author ? ` (from ${r.author})` : ''}${r.webUrl ? ` — ${r.webUrl}` : ''}`;
+      }
       return `${i + 1}. ${r.name || r.title} — ${r.webUrl}`;
     });
   const header: string[] = [
     format(strings.ModelContextHeader, props.query || strings.AllDocuments, data.total),
-    format(strings.ModelContextQuery, describeQuery(props).queryString)
+    format(strings.ModelContextQuery, describeQuery(props, undefined, settings).queryString)
   ];
+  if (data.suggestion) {
+    header.push(format(strings.DidYouMean, data.suggestion));
+  }
   if (authorMatches.length > 1) {
     const who: string = authorMatches.map((m) => `${m.name}${m.department ? ` (${m.department})` : ''} <${m.email}>`).join('; ');
     header.push(format(strings.ModelContextAmbiguous, props.author, authorMatches.length, who));
@@ -59,13 +67,14 @@ function SearchExperience(p: IModernSearchProps): React.ReactElement {
 
   const [refined, setRefined] = React.useState<INormalizedSearchProps>(searchProps);
   const [page, setPage] = React.useState<number>(0);
-  // Inline keeps the agent's request, except for an author the user pinned there.
-  const [pinned, setPinned] = React.useState<Pick<INormalizedSearchProps, 'author' | 'authorEmail'> | undefined>(undefined);
+  // Inline keeps the agent's request, except for what the user changed there (an author they picked, a spelling fix).
+  const [override, setOverride] = React.useState<Partial<INormalizedSearchProps>>({});
 
   // Inline shows the agent's request; full screen shows the user's refinements.
-  const inline: INormalizedSearchProps = pinned ? { ...searchProps, ...pinned } : searchProps;
+  const inline: INormalizedSearchProps = { ...searchProps, ...override };
   const active: INormalizedSearchProps = isFullScreen ? refined : inline;
   const authorMatches: ISearchResult[] = useAuthorMatches(searchService, active);
+  const promoted: IPromotedResult[] = usePromoted(searchService, active);
   const pageSize: number = isFullScreen ? pageSizeFor(active.vertical) : INLINE_PAGE_SIZE;
   const { state, retry } = useSearch(searchService, active, {
     from: isFullScreen ? page * pageSize : 0,
@@ -75,7 +84,7 @@ function SearchExperience(p: IModernSearchProps): React.ReactElement {
 
   React.useEffect(() => {
     if (state.status === 'success') {
-      host.updateModelContext(describeResults(active, state.data, strings, authorMatches)).catch(() => undefined);
+      host.updateModelContext(describeResults(active, state.data, strings, authorMatches, searchService.settings)).catch(() => undefined);
     }
   }, [state, authorMatches]);
 
@@ -89,8 +98,14 @@ function SearchExperience(p: IModernSearchProps): React.ReactElement {
       author: person.name,
       authorEmail: (person.email ?? '').toLowerCase()
     };
-    setPinned(pin);
+    setOverride((previous) => ({ ...previous, ...pin }));
     setRefined((previous) => ({ ...previous, ...pin }));
+    setPage(0);
+  }, []);
+
+  const onApplySuggestion = React.useCallback((query: string) => {
+    setOverride((previous) => ({ ...previous, query }));
+    setRefined((previous) => ({ ...previous, query }));
     setPage(0);
   }, []);
 
@@ -105,7 +120,9 @@ function SearchExperience(p: IModernSearchProps): React.ReactElement {
         onRetry={retry}
         authorMatches={authorMatches}
         onPickAuthor={onPickAuthor}
+        promoted={promoted}
         service={searchService}
+        settings={searchService.settings}
         host={host}
         strings={strings}
         locale={locale}
@@ -118,6 +135,9 @@ function SearchExperience(p: IModernSearchProps): React.ReactElement {
       state={state}
       authorMatches={authorMatches}
       onPickAuthor={onPickAuthor}
+      promoted={promoted}
+      onApplySuggestion={onApplySuggestion}
+      settings={searchService.settings}
       onRetry={retry}
       canGoFullScreen={p.canGoFullScreen}
       onSeeAll={() => host.requestFullScreen().catch(() => undefined)}
