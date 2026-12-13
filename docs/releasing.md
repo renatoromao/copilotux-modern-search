@@ -15,7 +15,7 @@ CI ([`ci.yml`](../.github/workflows/ci.yml)) runs on every pull request and on p
 
 ## Day-to-day work
 
-Every change starts from `develop`, on a branch of its own:
+Every change starts from `develop`, on a branch of its own. Outside contributors do the same on a fork; see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ```bash
 git checkout develop
