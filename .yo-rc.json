@@ -1,0 +1,22 @@
+{
+  "@microsoft/generator-sharepoint": {
+    "whichFolder": "subdir",
+    "solutionName": "copilot-modern-search",
+    "environment": "spo",
+    "packageManager": "npm",
+    "skipFeatureDeployment": true,
+    "useGulp": false,
+    "componentType": "copilotComponent",
+    "template": "react",
+    "componentName": "ModernSearch",
+    "componentDescription": "Search SharePoint and OneDrive documents with refiners, in the style of PnP Modern Search.",
+    "plusBeta": false,
+    "isCreatingSolution": true,
+    "nodeVersion": "22.22.2",
+    "sdksVersions": {},
+    "version": "1.24.2",
+    "libraryName": "copilot-modern-search",
+    "libraryId": "03a4c2a1-ec5f-4e3d-b881-b3531220b955",
+    "solutionShortDescription": "copilot-modern-search description"
+  }
+}

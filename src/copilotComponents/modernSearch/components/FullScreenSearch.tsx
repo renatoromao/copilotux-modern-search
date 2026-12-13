@@ -1,0 +1,345 @@
+import * as React from 'react';
+import {
+  Dropdown,
+  Option,
+  ProgressBar,
+  ToggleButton,
+  Tooltip,
+  makeStyles,
+  mergeClasses,
+  tokens,
+  useId
+} from '@fluentui/react-components';
+import { ArrowSort20Regular, Filter20Regular, Table20Regular, TextBulletListLtr20Regular } from '@fluentui/react-icons';
+
+import { SORT_OPTIONS, type INormalizedSearchProps, type Layout, type SortBy, type Vertical } from '../models/ISearchProps';
+import type { ISearchResponse, ISearchResult } from '../models/ISearchResult';
+import type { SearchService } from '../services/SearchService';
+import { ActiveFilters } from './ActiveFilters';
+import { clearFilters, hasFilters, removeFilter, sortLabel } from './filterLabels';
+import type { IHostActions, IStrings } from './IModernSearchProps';
+import { Pager } from './Pager';
+import { PersonCard } from './PersonCard';
+import { PreviewDrawer } from './PreviewDrawer';
+import { RefinerPanel } from './RefinerPanel';
+import { ResultCard } from './ResultCard';
+import { ResultsHeader } from './ResultsHeader';
+import { ResultsTable } from './ResultsTable';
+import { SiteCard } from './SiteCard';
+import { EmptyView, ErrorView, LoadingView } from './StatusViews';
+import type { SearchState } from './useSearch';
+import { useThumbnails, useVerticalCounts } from './useSearchExtras';
+import { VerticalTabs } from './VerticalTabs';
+
+export const FULLSCREEN_PAGE_SIZE: number = 10;
+export const PEOPLE_PAGE_SIZE: number = 12;
+
+const useStyles = makeStyles({
+  root: {
+    flexGrow: 1,
+    minHeight: '100%',
+    boxSizing: 'border-box',
+    backgroundColor: tokens.colorNeutralBackground2
+  },
+  inner: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalL,
+    maxWidth: '1180px',
+    margin: '0 auto',
+    padding: `${tokens.spacingVerticalXL} ${tokens.spacingHorizontalXL}`,
+    '@media (max-width: 640px)': { padding: tokens.spacingHorizontalM }
+  },
+  top: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM },
+  toolbar: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: tokens.spacingHorizontalM
+  },
+  controls: { display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: tokens.spacingHorizontalS },
+  segmented: {
+    display: 'inline-flex',
+    padding: '2px',
+    gap: '2px',
+    borderRadius: tokens.borderRadiusCircular,
+    backgroundColor: tokens.colorNeutralBackground1,
+    boxShadow: tokens.shadow2
+  },
+  sort: { minWidth: '168px' },
+  tabsRow: {
+    borderBottom: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+    marginLeft: `calc(${tokens.spacingHorizontalS} * -1)`
+  },
+  layout: {
+    display: 'grid',
+    gridTemplateColumns: '264px minmax(0, 1fr)',
+    gap: tokens.spacingHorizontalXL,
+    alignItems: 'start',
+    '@media (max-width: 720px)': { gridTemplateColumns: 'minmax(0, 1fr)' }
+  },
+  layoutNoPanel: { gridTemplateColumns: 'minmax(0, 1fr)' },
+  panelSticky: { position: 'sticky', top: tokens.spacingVerticalL, '@media (max-width: 720px)': { position: 'static' } },
+  results: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS, minWidth: 0 },
+  progress: { height: '2px', marginBottom: '-2px' },
+  progressHidden: { visibility: 'hidden' },
+  list: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalS,
+    transitionProperty: 'opacity',
+    transitionDuration: tokens.durationNormal
+  },
+  grid: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
+    gap: tokens.spacingHorizontalM,
+    transitionProperty: 'opacity',
+    transitionDuration: tokens.durationNormal
+  },
+  loading: { opacity: 0.55 },
+  emptyCard: {
+    borderRadius: tokens.borderRadiusXLarge,
+    backgroundColor: tokens.colorNeutralBackground1,
+    boxShadow: tokens.shadow2
+  }
+});
+
+export interface IFullScreenSearchProps {
+  props: INormalizedSearchProps;
+  onChange: (next: INormalizedSearchProps) => void;
+  page: number;
+  onPageChange: (page: number) => void;
+  state: SearchState;
+  onRetry: () => void;
+  service: SearchService;
+  host: IHostActions;
+  strings: IStrings;
+  locale: string;
+}
+
+export function pageSizeFor(vertical: Vertical): number {
+  return vertical === 'people' ? PEOPLE_PAGE_SIZE : FULLSCREEN_PAGE_SIZE;
+}
+
+export function FullScreenSearch(p: IFullScreenSearchProps): React.ReactElement {
+  const styles = useStyles();
+  const { props, state, strings, service } = p;
+  const [showFilters, setShowFilters] = React.useState<boolean>(true);
+  const [previewing, setPreviewing] = React.useState<ISearchResult | undefined>(undefined);
+  const resultsRef = React.useRef<HTMLDivElement>(null);
+  const sortId: string = useId('sort');
+  const panelId: string = useId('refiners');
+
+  const isDocuments: boolean = props.vertical === 'documents';
+  const isTable: boolean = isDocuments && props.layout === 'table';
+
+  // Keep the last good response while loading, so refiners and counts stay put.
+  const lastData = React.useRef<ISearchResponse | undefined>(undefined);
+  if (state.status === 'success') {
+    lastData.current = state.data;
+  }
+  const data: ISearchResponse | undefined =
+    state.status === 'success' ? state.data : state.status === 'loading' ? state.data ?? lastData.current : undefined;
+  const isLoading: boolean = state.status === 'loading';
+  // Results from another vertical (kept while switching tabs) must not be rendered with this vertical's cards.
+  const results: ISearchResult[] = (data?.results ?? []).filter(
+    (r) => r.kind === (props.vertical === 'people' ? 'person' : props.vertical === 'sites' ? 'site' : 'document')
+  );
+
+  const counts = useVerticalCounts(service, props, true);
+  const thumbnails: Record<string, string> = useThumbnails(service, isDocuments && !isTable ? results : undefined, isDocuments && !isTable);
+
+  const changePage = (page: number): void => {
+    p.onPageChange(page);
+    resultsRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  };
+
+  const setLayout = (layout: Layout): void => p.onChange({ ...props, layout });
+
+  let content: React.ReactNode;
+  if (state.status === 'error') {
+    content = <ErrorView strings={strings} error={state.error} onRetry={p.onRetry} />;
+  } else if (!data || (isLoading && results.length === 0)) {
+    content = <LoadingView strings={strings} rows={5} variant="full" />;
+  } else if (results.length === 0 && !isLoading) {
+    const title: string = props.vertical === 'people' ? strings.EmptyTitlePeople : props.vertical === 'sites' ? strings.EmptyTitleSites : strings.EmptyTitle;
+    content = (
+      <div className={styles.emptyCard}>
+        <EmptyView strings={{ ...strings, EmptyTitle: title }} filtered={hasFilters(props)} onClearFilters={() => p.onChange(clearFilters(props))} />
+      </div>
+    );
+  } else {
+    let items: React.ReactNode;
+    if (props.vertical === 'people') {
+      items = (
+        <div className={mergeClasses(styles.grid, isLoading && styles.loading)} role="list" aria-label={strings.ResultListLabel} aria-busy={isLoading}>
+          {results.map((r) => (
+            <PersonCard key={r.id} result={r} strings={strings} host={p.host} variant="full" />
+          ))}
+        </div>
+      );
+    } else if (props.vertical === 'sites') {
+      items = (
+        <div className={mergeClasses(styles.list, isLoading && styles.loading)} role="list" aria-label={strings.ResultListLabel} aria-busy={isLoading}>
+          {results.map((r) => (
+            <SiteCard key={r.id} result={r} strings={strings} locale={p.locale} host={p.host} variant="full" />
+          ))}
+        </div>
+      );
+    } else if (isTable) {
+      items = (
+        <div className={isLoading ? styles.loading : undefined}>
+          <ResultsTable
+            results={results}
+            sortBy={props.sortBy}
+            onSortChange={(sortBy) => p.onChange({ ...props, sortBy })}
+            onPreview={setPreviewing}
+            host={p.host}
+            strings={strings}
+            locale={p.locale}
+          />
+        </div>
+      );
+    } else {
+      items = (
+        <div className={mergeClasses(styles.list, isLoading && styles.loading)} role="list" aria-label={strings.ResultListLabel} aria-busy={isLoading}>
+          {results.map((r) => (
+            <ResultCard
+              key={r.id}
+              result={r}
+              strings={strings}
+              locale={p.locale}
+              host={p.host}
+              variant="full"
+              thumbnailUrl={thumbnails[r.id]}
+              onPreview={setPreviewing}
+            />
+          ))}
+        </div>
+      );
+    }
+    content = (
+      <>
+        {items}
+        <Pager
+          page={p.page}
+          pageSize={pageSizeFor(props.vertical)}
+          total={data.total}
+          moreResultsAvailable={data.moreResultsAvailable}
+          onChange={changePage}
+          strings={strings}
+        />
+      </>
+    );
+  }
+
+  const panelVisible: boolean = isDocuments && showFilters;
+
+  return (
+    <div className={styles.root}>
+      <div className={styles.inner}>
+        <div className={styles.top}>
+          <div className={styles.toolbar}>
+            <ResultsHeader query={props.query} total={state.status === 'success' || results.length > 0 ? data?.total : undefined} strings={strings} size="large" />
+            {isDocuments && (
+              <div className={styles.controls}>
+                <div className={styles.segmented} role="radiogroup" aria-label={strings.LayoutLabel}>
+                  <Tooltip content={strings.LayoutList} relationship="label" withArrow>
+                    <ToggleButton
+                      appearance={props.layout === 'list' ? 'primary' : 'subtle'}
+                      shape="circular"
+                      size="small"
+                      role="radio"
+                      aria-checked={props.layout === 'list'}
+                      checked={props.layout === 'list'}
+                      icon={<TextBulletListLtr20Regular />}
+                      onClick={() => setLayout('list')}
+                    />
+                  </Tooltip>
+                  <Tooltip content={strings.LayoutTable} relationship="label" withArrow>
+                    <ToggleButton
+                      appearance={props.layout === 'table' ? 'primary' : 'subtle'}
+                      shape="circular"
+                      size="small"
+                      role="radio"
+                      aria-checked={props.layout === 'table'}
+                      checked={props.layout === 'table'}
+                      icon={<Table20Regular />}
+                      onClick={() => setLayout('table')}
+                    />
+                  </Tooltip>
+                </div>
+                <ToggleButton
+                  appearance="subtle"
+                  shape="circular"
+                  icon={<Filter20Regular />}
+                  checked={showFilters}
+                  aria-expanded={showFilters}
+                  aria-controls={panelId}
+                  onClick={() => setShowFilters((v) => !v)}
+                >
+                  {showFilters ? strings.HideFilters : strings.ShowFilters}
+                </ToggleButton>
+                <Dropdown
+                  id={sortId}
+                  className={styles.sort}
+                  appearance="filled-lighter"
+                  aria-label={strings.SortLabel}
+                  expandIcon={<ArrowSort20Regular />}
+                  value={sortLabel(props.sortBy, strings)}
+                  selectedOptions={[props.sortBy]}
+                  onOptionSelect={(_e, d) => d.optionValue && p.onChange({ ...props, sortBy: d.optionValue as SortBy })}
+                >
+                  {SORT_OPTIONS.map((s) => (
+                    <Option key={s} value={s}>
+                      {sortLabel(s, strings)}
+                    </Option>
+                  ))}
+                </Dropdown>
+              </div>
+            )}
+          </div>
+          <div className={styles.tabsRow}>
+            <VerticalTabs value={props.vertical} counts={counts} onChange={(vertical) => p.onChange({ ...props, vertical })} strings={strings} />
+          </div>
+          <ActiveFilters
+            props={props}
+            strings={strings}
+            locale={p.locale}
+            onRemove={(key) => p.onChange(removeFilter(props, key))}
+            onClearAll={() => p.onChange(clearFilters(props))}
+          />
+        </div>
+
+        <div className={mergeClasses(styles.layout, !panelVisible && styles.layoutNoPanel)}>
+          {panelVisible && (
+            <div className={styles.panelSticky}>
+              <RefinerPanel id={panelId} props={props} refiners={data?.refiners ?? []} onChange={p.onChange} strings={strings} />
+            </div>
+          )}
+          <div className={styles.results} ref={resultsRef}>
+            <ProgressBar
+              className={mergeClasses(styles.progress, !(isLoading && data) && styles.progressHidden)}
+              thickness="medium"
+              shape="rounded"
+              aria-hidden="true"
+            />
+            {content}
+          </div>
+        </div>
+      </div>
+
+      <PreviewDrawer
+        result={previewing}
+        thumbnailUrl={previewing ? thumbnails[previewing.id] : undefined}
+        onClose={() => setPreviewing(undefined)}
+        service={service}
+        host={p.host}
+        strings={strings}
+        locale={p.locale}
+      />
+    </div>
+  );
+}
