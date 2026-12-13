@@ -1,0 +1,9 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/copilot/plugin/v2.4/schema.json",
+  "schema_version": "v2.4",
+  "namespace": "modernSearch",
+  "name_for_human": "Copilot Modern Search",
+  "description_for_human": "Find SharePoint and OneDrive documents with filters by file type, site and date, in the style of PnP Modern Search.",
+  "description_for_model": "Searches documents the signed-in user can access in SharePoint and OneDrive and shows them as interactive cards with refiners (file type, site, modified date), sorting and paging. Use it for any request to find, locate or list files, documents, presentations, spreadsheets or PDFs.",
+  "contact_email": "renato.romao@hotmail.com"
+}

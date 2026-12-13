@@ -1,0 +1,16 @@
+{
+  "$schema": "../node_modules/@microsoft/spfx-heft-plugins/lib-commonjs/plugins/copilotAgentPlugin/copilot-agent.schema.json",
+  "agents": [
+    {
+      "name": {
+        "default": "Copilot Modern Search"
+      },
+      "description": {
+        "default": "Find SharePoint and OneDrive documents with filters by file type, site and date, in the style of PnP Modern Search."
+      },
+      "components": [
+        "f7d85f0c-448f-4757-9c3e-8c50051f1684"
+      ]
+    }
+  ]
+}

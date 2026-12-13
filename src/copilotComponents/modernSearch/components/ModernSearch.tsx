@@ -1,0 +1,122 @@
+import * as React from 'react';
+import {
+  FluentProvider,
+  IdPrefixProvider,
+  RendererProvider,
+  createDOMRenderer,
+  webDarkTheme,
+  webLightTheme,
+  type GriffelRenderer
+} from '@fluentui/react-components';
+
+import type { INormalizedSearchProps } from '../models/ISearchProps';
+import type { ISearchResponse } from '../models/ISearchResult';
+import { format } from '../services/textUtils';
+import { FULLSCREEN_PAGE_SIZE, FullScreenSearch, pageSizeFor } from './FullScreenSearch';
+import type { IModernSearchProps, IStrings } from './IModernSearchProps';
+import { INLINE_PAGE_SIZE, InlineResults } from './InlineResults';
+import { useSearch } from './useSearch';
+
+/** Short text for Copilot describing what is on screen (well under the 10 KB limit). */
+export function describeResults(props: INormalizedSearchProps, data: ISearchResponse, strings: IStrings): string {
+  const lines: string[] = data.results
+    .slice(0, FULLSCREEN_PAGE_SIZE)
+    .map((r, i) => {
+      if (r.kind === 'person') {
+        return `${i + 1}. ${r.name}${r.jobTitle ? `, ${r.jobTitle}` : ''}${r.email ? ` <${r.email}>` : ''}`;
+      }
+      return `${i + 1}. ${r.name || r.title} — ${r.webUrl}`;
+    });
+  return [format(strings.ModelContextHeader, props.query || strings.AllDocuments, data.total), ...lines].join('\n');
+}
+
+/**
+ * Holds the refinement state. Keyed by the agent's props in ModernSearch, so a
+ * new agent call starts fresh while host re-renders (theme, display mode) keep
+ * whatever the user has refined.
+ */
+function SearchExperience(p: IModernSearchProps): React.ReactElement {
+  const { searchProps, searchService, displayMode, host, strings, locale } = p;
+  const isFullScreen: boolean = displayMode === 'fullscreen';
+
+  const [refined, setRefined] = React.useState<INormalizedSearchProps>(searchProps);
+  const [page, setPage] = React.useState<number>(0);
+
+  // Inline always shows the agent's request; full screen shows the user's refinements.
+  const active: INormalizedSearchProps = isFullScreen ? refined : searchProps;
+  const pageSize: number = isFullScreen ? pageSizeFor(active.vertical) : INLINE_PAGE_SIZE;
+  const { state, retry } = useSearch(searchService, active, {
+    from: isFullScreen ? page * pageSize : 0,
+    size: pageSize,
+    includeRefiners: isFullScreen
+  });
+
+  React.useEffect(() => {
+    if (state.status === 'success') {
+      host.updateModelContext(describeResults(active, state.data, strings)).catch(() => undefined);
+    }
+  }, [state]);
+
+  const onRefine = React.useCallback((next: INormalizedSearchProps) => {
+    setRefined(next);
+    setPage(0);
+  }, []);
+
+  if (isFullScreen) {
+    return (
+      <FullScreenSearch
+        props={refined}
+        onChange={onRefine}
+        page={page}
+        onPageChange={setPage}
+        state={state}
+        onRetry={retry}
+        service={searchService}
+        host={host}
+        strings={strings}
+        locale={locale}
+      />
+    );
+  }
+  return (
+    <InlineResults
+      props={searchProps}
+      state={state}
+      onRetry={retry}
+      canGoFullScreen={p.canGoFullScreen}
+      onSeeAll={() => host.requestFullScreen().catch(() => undefined)}
+      host={host}
+      strings={strings}
+      locale={locale}
+    />
+  );
+}
+
+const renderers: WeakMap<Document, GriffelRenderer> = new WeakMap();
+
+function rendererFor(doc: Document): GriffelRenderer {
+  let renderer: GriffelRenderer | undefined = renderers.get(doc);
+  if (!renderer) {
+    renderer = createDOMRenderer(doc);
+    renderers.set(doc, renderer);
+  }
+  return renderer;
+}
+
+export default function ModernSearch(props: IModernSearchProps): React.ReactElement {
+  const doc: Document = props.targetDocument ?? document;
+  const key: string = JSON.stringify(props.searchProps);
+  return (
+    <RendererProvider renderer={rendererFor(doc)} targetDocument={doc}>
+      <IdPrefixProvider value="modern-search-">
+        <FluentProvider
+          theme={props.theme === 'dark' ? webDarkTheme : webLightTheme}
+          targetDocument={doc}
+          style={{ minHeight: '100%', flexGrow: 1, display: 'flex', flexDirection: 'column', backgroundColor: 'transparent' }}
+        >
+          <SearchExperience key={key} {...props} />
+        </FluentProvider>
+      </IdPrefixProvider>
+    </RendererProvider>
+  );
+}

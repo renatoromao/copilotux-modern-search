@@ -1,0 +1,37 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.29/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.29",
+  "version": "1.0.0",
+  "id": "f27a51ba-0394-4378-94fa-f4d4f7a904ce",
+  "developer": {
+    "name": "Renato Romão",
+    "websiteUrl": "https://www.linkedin.com/in/renatoromao/",
+    "privacyUrl": "https://github.com/renatoromao/copilotux-modern-search#privacy",
+    "termsOfUseUrl": "https://github.com/renatoromao/copilotux-modern-search#license"
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "name": {
+    "short": "Copilot Modern Search",
+    "full": "Copilot Modern Search"
+  },
+  "description": {
+    "short": "Find documents with filters, right inside Copilot.",
+    "full": "Find SharePoint and OneDrive documents with filters by file type, site and date, in the style of PnP Modern Search. Results respect the signed-in user’s permissions."
+  },
+  "accentColor": "#FFFFFF",
+  "copilotAgents": {
+    "declarativeAgents": [
+      {
+        "id": "modernSearchAgent",
+        "file": "declarativeAgent.json"
+      }
+    ]
+  },
+  "permissions": [
+    "identity"
+  ],
+  "validDomains": []
+}

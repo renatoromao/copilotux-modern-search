@@ -1,0 +1,31 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/copilot/declarative-agent/v1.8/schema.json",
+  "version": "v1.8",
+  "name": "Copilot Modern Search",
+  "description": "Find SharePoint and OneDrive documents with filters by file type, site and date, in the style of PnP Modern Search.",
+  "instructions": "$[file('instruction.txt')]",
+  "conversation_starters": [
+    {
+      "title": "Recent PDFs",
+      "text": "Annual report PDFs from last month"
+    },
+    {
+      "title": "Latest decks",
+      "text": "Latest sales presentations"
+    },
+    {
+      "title": "Find an expert",
+      "text": "Who knows about Power BI?"
+    },
+    {
+      "title": "Find a site",
+      "text": "Find the HR site"
+    }
+  ],
+  "actions": [
+    {
+      "id": "modernSearchAction",
+      "file": "ai-plugin.json"
+    }
+  ]
+}
