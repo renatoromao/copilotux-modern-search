@@ -118,7 +118,8 @@ npm run verify  # npm test + packaging, the same as CI
 
 - **Unit tests** (Jest) cover the KQL builder, settings validation, verticals, Graph request building and response mapping, speller, promoted results, filters and dates.
 - **Coverage gate:** [`scripts/check-coverage.mjs`](scripts/check-coverage.mjs) fails the run when the search logic (`services/`, `settings/`, `filterLabels.ts`) drops below its minimum coverage.
-- **CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs `npm run verify` on every pull request and on pushes to `main`. To block merging a failing PR, make the **Build, lint, test and package** check required in the branch protection rules for `main`.
+- **CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs `npm run verify` on every pull request and on pushes to `main` and `develop`. To block merging a failing PR, make the **Build, lint, test and package** check required in the branch protection rules for `main` and `develop`.
+- **Releases:** [`.github/workflows/release.yml`](.github/workflows/release.yml) publishes a GitHub release with the `.sppkg` when a version tag (`v2.1.0`) is pushed.
 - **Pre-push hook:** `npm install` points git at [`.githooks/`](.githooks/pre-push), which runs `npm test` before each push (`git push --no-verify` skips it once).
 
 ## Build, test and deploy
@@ -129,9 +130,7 @@ npm run build
 
 This runs the unit tests (`heft test --production`) and packages `sharepoint/solution/copilot-modern-search.sppkg`.
 
-Every `npm run build` first sets the next version (the `prebuild` script runs `scripts/bump-version.mjs`), so each package you build has a new version. To change the version without building, run `npm run version:bump`.
-
-Versions follow `{major}.{yy}.{month}.{build}`, for example `1.26.12.1` for the first build of December 2026. Year comes before month, so versions always go up, also from December to January (`1.27.1.1`). The build number restarts at 1 each month. `package.json` and the Teams manifest get the first three parts (`1.26.12`), because they only accept `x.y.z`.
+To install a released version, download the `.sppkg` from [Releases](https://github.com/renatoromao/copilotux-modern-search/releases) instead of building it. Versions follow semantic versioning (`2.1.0`); what changed in each is in the [changelog](CHANGELOG.md). Branches, versions and how to publish a release: [docs/releasing.md](docs/releasing.md).
 
 1. Upload the `.sppkg` to the tenant App Catalog with **Enable this app and add it to all sites** checked, then **Enable app**.
 2. In the SharePoint admin center, **API access**: approve the Microsoft Graph permissions `Files.Read.All`, `Sites.Read.All` and `People.Read` (delegated), plus any you added for the optional features.
