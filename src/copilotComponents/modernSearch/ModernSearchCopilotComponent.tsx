@@ -31,6 +31,24 @@ export default class ModernSearchCopilotComponent extends BaseCopilotComponent<I
   private _searchService: SearchService | undefined;
   private _host: IHostActions | undefined;
   private _graphClient: Promise<MSGraphClientV3> | undefined;
+  private _lastHeight: number = 0;
+  private _lastMode: string | undefined;
+
+  /**
+   * The framework's auto-resize can keep the first (loading) height, which cut
+   * the inline results off below the fold. Ask the host for the content's
+   * real height whenever it changes, in inline mode only.
+   */
+  private _onContentHeightChange = (height: number): void => {
+    if ((this.hostContext.displayMode ?? 'inline') !== 'inline' || height <= 0 || Math.abs(height - this._lastHeight) < 2) {
+      return;
+    }
+    this._lastHeight = height;
+    const maxHeight: number | undefined = this.hostContext.containerDimensions?.maxHeight;
+    const width: number =
+      Math.ceil(this.context.domElement.getBoundingClientRect().width) || this.hostContext.containerDimensions?.width || 0;
+    this.requestSizeChangeAsync(width, maxHeight ? Math.min(height, maxHeight) : height).catch(() => undefined);
+  };
 
   /** Created lazily and reused; a failed creation is retried on the next call. */
   private _getGraphClient(): Promise<MSGraphClientV3> {
@@ -86,6 +104,11 @@ export default class ModernSearchCopilotComponent extends BaseCopilotComponent<I
       return;
     }
     const hostContext = this.hostContext;
+    if (hostContext.displayMode !== this._lastMode) {
+      // New display mode: the host may have reset the frame size, so report again.
+      this._lastMode = hostContext.displayMode;
+      this._lastHeight = 0;
+    }
     const props: IModernSearchProps = {
       searchProps: normalizeProps(this.properties),
       searchService: this._searchService,
@@ -95,7 +118,8 @@ export default class ModernSearchCopilotComponent extends BaseCopilotComponent<I
       host: this._host,
       targetDocument: this.context.domElement.ownerDocument,
       strings,
-      locale: this.context.pageContext?.cultureInfo?.currentUICultureName || 'en-US'
+      locale: this.context.pageContext?.cultureInfo?.currentUICultureName || 'en-US',
+      onContentHeightChange: this._onContentHeightChange
     };
 
     if (!this._root) {

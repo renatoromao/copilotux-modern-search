@@ -102,6 +102,7 @@ function App(): React.ReactElement {
       targetDocument={document}
       strings={strings}
       locale={lang === 'pt-br' ? 'pt-BR' : 'en-US'}
+      onContentHeightChange={(h) => console.info('[requestSizeChange]', h)}
     />
   );
 

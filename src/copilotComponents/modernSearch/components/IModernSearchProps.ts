@@ -31,4 +31,9 @@ export interface IModernSearchProps {
   strings: IStrings;
   /** UI culture, e.g. "en-US", for date formatting. */
   locale: string;
+  /**
+   * Called with the rendered content height whenever it changes, so the
+   * component can ask the host for a matching inline frame height.
+   */
+  onContentHeightChange?: (height: number) => void;
 }

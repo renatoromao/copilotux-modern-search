@@ -103,9 +103,27 @@ function rendererFor(doc: Document): GriffelRenderer {
   return renderer;
 }
 
+/** Reports the element's height through the callback whenever it changes. */
+function useContentHeight(ref: React.RefObject<HTMLDivElement>, doc: Document, onChange: ((height: number) => void) | undefined): void {
+  React.useEffect(() => {
+    const element: HTMLDivElement | null = ref.current;
+    const Observer: typeof ResizeObserver | undefined = (doc.defaultView as (Window & typeof globalThis) | null)?.ResizeObserver;
+    if (!element || !onChange || !Observer) {
+      return undefined;
+    }
+    const report = (): void => onChange(Math.ceil(element.getBoundingClientRect().height));
+    const observer: ResizeObserver = new Observer(report);
+    observer.observe(element);
+    report();
+    return () => observer.disconnect();
+  }, [ref, doc, onChange]);
+}
+
 export default function ModernSearch(props: IModernSearchProps): React.ReactElement {
   const doc: Document = props.targetDocument ?? document;
   const key: string = JSON.stringify(props.searchProps);
+  const contentRef = React.useRef<HTMLDivElement>(null);
+  useContentHeight(contentRef, doc, props.onContentHeightChange);
   return (
     <RendererProvider renderer={rendererFor(doc)} targetDocument={doc}>
       <IdPrefixProvider value="modern-search-">
@@ -114,7 +132,10 @@ export default function ModernSearch(props: IModernSearchProps): React.ReactElem
           targetDocument={doc}
           style={{ minHeight: '100%', flexGrow: 1, display: 'flex', flexDirection: 'column', backgroundColor: 'transparent' }}
         >
-          <SearchExperience key={key} {...props} />
+          {/* Measured wrapper: no min-height, so its height is the content's real height. */}
+          <div ref={contentRef} style={{ display: 'flow-root', flexGrow: props.displayMode === 'fullscreen' ? 1 : 0 }}>
+            <SearchExperience key={key} {...props} />
+          </div>
         </FluentProvider>
       </IdPrefixProvider>
     </RendererProvider>

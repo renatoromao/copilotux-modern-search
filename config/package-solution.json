@@ -3,11 +3,11 @@
   "solution": {
     "name": "copilot-modern-search-client-side-solution",
     "id": "03a4c2a1-ec5f-4e3d-b881-b3531220b955",
-    "version": "1.0.0.0",
+    "version": "1.26.12.1",
     "includeClientSideAssets": true,
     "skipFeatureDeployment": true,
     "developer": {
-      "name": "Renato Rom\u00e3o",
+      "name": "Renato Romão",
       "websiteUrl": "https://www.linkedin.com/in/renatoromao/",
       "privacyUrl": "https://github.com/renatoromao/copilotux-modern-search#privacy",
       "termsOfUseUrl": "https://github.com/renatoromao/copilotux-modern-search#license",
@@ -29,7 +29,7 @@
         "title": "copilot-modern-search Feature",
         "description": "The feature that activates elements of the copilot-modern-search solution.",
         "id": "7cb562b8-c0a4-4190-881c-b8573de389c7",
-        "version": "1.0.0.0"
+        "version": "1.26.12.1"
       }
     ],
     "webApiPermissionRequests": [
