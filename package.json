@@ -1,6 +1,6 @@
 {
   "name": "copilot-modern-search",
-  "version": "1.26.12",
+  "version": "2.0.0",
   "description": "SharePoint search in the style of PnP Modern Search, inside Microsoft 365 Copilot (SPFx Copilot UX component).",
   "author": {
     "name": "Renato Romão",
@@ -20,7 +20,6 @@
     "node": ">=22.14.0 <23.0.0 || >=24.0.0 <25.0.0 || >=26.0.0 <27.0.0"
   },
   "scripts": {
-    "prebuild": "node scripts/bump-version.mjs",
     "build": "heft test --clean --production && heft package-solution --production",
     "test": "heft test --clean --production && node scripts/check-coverage.mjs",
     "verify": "npm test && heft package-solution --production",
@@ -28,7 +27,7 @@
     "eject-webpack": "heft eject-webpack",
     "start": "heft start --clean",
     "preview": "node preview/build.mjs",
-    "version:bump": "node scripts/bump-version.mjs",
+    "version:set": "node scripts/set-version.mjs",
     "prepare": "git config core.hooksPath .githooks || true"
   },
   "dependencies": {

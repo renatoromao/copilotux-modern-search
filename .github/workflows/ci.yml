@@ -1,11 +1,11 @@
 name: CI
 
-# Runs on every pull request and on pushes to main: TypeScript build, lint,
+# Runs on every pull request and on pushes to main and develop: TypeScript build, lint,
 # unit tests with coverage thresholds, and the .sppkg packaging.
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, develop]
 
 permissions:
   contents: read
