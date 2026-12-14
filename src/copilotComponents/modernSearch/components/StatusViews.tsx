@@ -11,7 +11,8 @@ import {
   Subtitle2,
   makeStyles,
   mergeClasses,
-  tokens
+  tokens,
+  type GriffelStyle
 } from '@fluentui/react-components';
 import { ArrowClockwise20Regular, DocumentSearch24Regular } from '@fluentui/react-icons';
 
@@ -19,13 +20,14 @@ import type { ISearchError } from '../models/ISearchResult';
 import type { IStrings } from './IModernSearchProps';
 
 const useStyles = makeStyles({
-  skeletonList: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS },
+  skeletonList: { display: 'flex', flexDirection: 'column' },
   skeletonRow: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalM, padding: tokens.spacingVerticalS },
-  skeletonCard: {
-    padding: `${tokens.spacingVerticalM} ${tokens.spacingHorizontalL}`,
-    borderRadius: tokens.borderRadiusLarge,
-    backgroundColor: tokens.colorNeutralBackground1,
-    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`
+  // Same rhythm as the loaded list, so nothing jumps when results arrive.
+  skeletonFull: {
+    alignItems: 'flex-start',
+    gap: tokens.spacingHorizontalL,
+    padding: `${tokens.spacingVerticalL} 0`,
+    '& + &': { borderTop: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke3}` }
   },
   skeletonText: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS, flexGrow: 1 },
   w60: { width: '60%' },
@@ -39,8 +41,8 @@ const useStyles = makeStyles({
     gap: tokens.spacingVerticalS,
     padding: `${tokens.spacingVerticalXXL} ${tokens.spacingHorizontalL}`
   },
-  emptyIcon: { display: 'inline-flex', color: tokens.colorNeutralForeground3 },
-  hint: { color: tokens.colorNeutralForeground3, maxWidth: '320px' }
+  emptyIcon: { display: 'inline-flex', color: tokens.colorNeutralForeground4, fontSize: '28px' },
+  hint: { color: tokens.colorNeutralForeground3, maxWidth: '320px', textWrap: 'balance' } as GriffelStyle
 });
 
 export function LoadingView(props: { strings: IStrings; rows: number; variant: 'compact' | 'full' }): React.ReactElement {
@@ -49,7 +51,7 @@ export function LoadingView(props: { strings: IStrings; rows: number; variant: '
   return (
     <Skeleton className={styles.skeletonList} aria-label={props.strings.Loading} aria-busy="true">
       {Array.from({ length: props.rows }, (_, i) => (
-        <div key={i} className={mergeClasses(styles.skeletonRow, isFull && styles.skeletonCard)}>
+        <div key={i} className={mergeClasses(styles.skeletonRow, isFull && styles.skeletonFull)}>
           <SkeletonItem shape="square" size={isFull ? 40 : 36} />
           <div className={styles.skeletonText}>
             <SkeletonItem size={16} className={styles.w60} />
@@ -73,7 +75,7 @@ export function EmptyView(props: { strings: IStrings; filtered: boolean; onClear
       <Subtitle2>{strings.EmptyTitle}</Subtitle2>
       <Body1 className={styles.hint}>{filtered ? strings.EmptyWithFilters : strings.EmptyNoFilters}</Body1>
       {filtered && onClearFilters && (
-        <Button appearance="secondary" shape="circular" onClick={onClearFilters} style={{ marginTop: tokens.spacingVerticalS }}>
+        <Button appearance="secondary" onClick={onClearFilters} style={{ marginTop: tokens.spacingVerticalS }}>
           {strings.ClearFilters}
         </Button>
       )}

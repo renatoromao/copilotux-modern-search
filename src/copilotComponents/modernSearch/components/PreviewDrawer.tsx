@@ -34,6 +34,7 @@ const useStyles = makeStyles({
     backgroundColor: tokens.colorNeutralBackground3,
     border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`
   },
+  // Office's viewer always renders on white; matching it avoids a dark flash before the page paints.
   frame: { position: 'absolute', inset: 0, width: '100%', height: '100%', border: 'none', backgroundColor: '#fff' },
   center: {
     position: 'absolute',
@@ -110,11 +111,11 @@ export function PreviewDrawer(p: IPreviewDrawerProps): React.ReactElement {
             </DrawerHeaderTitle>
             {meta && <div className={styles.meta}>{meta}</div>}
             <div className={styles.toolbar}>
-              <Button appearance="primary" shape="circular" icon={<Open20Regular />} onClick={() => p.host.openLink(result.webUrl)}>
+              <Button appearance="primary" icon={<Open20Regular />} onClick={() => p.host.openLink(result.webUrl)}>
                 {strings.Open}
               </Button>
               <Button
-                shape="circular"
+               
                 icon={<Sparkle20Regular />}
                 onClick={() => p.host.sendFollowUp(format(strings.SummarizePrompt, result.name || result.title, result.webUrl))}
               >

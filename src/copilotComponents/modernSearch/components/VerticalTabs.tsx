@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Tab, TabList, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
+import { Tab, TabList, makeStyles, tokens } from '@fluentui/react-components';
 import {
   Chat20Regular,
   DatabaseSearch20Regular,
@@ -17,19 +17,10 @@ import { availableVerticals } from '../services/verticals';
 import { isBuiltIn, type ISearchSettings } from '../settings/searchSettings';
 import { verticalLabel } from './filterLabels';
 import type { IStrings } from './IModernSearchProps';
+import { count } from './sharedStyles';
 
 const useStyles = makeStyles({
-  count: {
-    marginLeft: tokens.spacingHorizontalXS,
-    padding: '0 6px',
-    borderRadius: tokens.borderRadiusCircular,
-    backgroundColor: tokens.colorNeutralBackground3,
-    color: tokens.colorNeutralForeground3,
-    fontSize: tokens.fontSizeBase100,
-    lineHeight: '18px',
-    fontWeight: tokens.fontWeightRegular
-  },
-  countSelected: { backgroundColor: tokens.colorBrandBackground2, color: tokens.colorBrandForeground2 }
+  count: { ...count, marginLeft: tokens.spacingHorizontalSNudge }
 });
 
 const ICONS: Record<BuiltInVertical, React.ReactElement> = {
@@ -60,13 +51,11 @@ export function VerticalTabs(p: IVerticalTabsProps): React.ReactElement {
       aria-label={p.strings.VerticalsLabel}
     >
       {availableVerticals(p.settings).map((v) => {
-        const count: number | undefined = p.counts[v];
+        const n: number | undefined = p.counts[v];
         return (
           <Tab key={v} value={v} icon={isBuiltIn(v) ? ICONS[v] : <DatabaseSearch20Regular />}>
             {verticalLabel(v, p.strings, p.settings)}
-            {count !== undefined && (
-              <span className={mergeClasses(styles.count, v === p.value && styles.countSelected)}>{count.toLocaleString()}</span>
-            )}
+            {n !== undefined && <span className={styles.count}>{n.toLocaleString()}</span>}
           </Tab>
         );
       })}

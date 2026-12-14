@@ -47,7 +47,7 @@ define([], function() {
     "EmptyNoFilters": "Try different keywords.",
     "ErrorTitle": "Search failed",
     "ErrorForbidden": "You don't have permission to search this content.",
-    "ErrorThrottled": "Search is busy right now. Wait a moment and try again.",
+    "ErrorThrottled": "Too many searches at once. Try again in a moment.",
     "ErrorGeneric": "Microsoft Graph returned an error.",
     "TryAgain": "Try again",
 

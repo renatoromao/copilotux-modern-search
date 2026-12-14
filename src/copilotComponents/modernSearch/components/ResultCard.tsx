@@ -8,6 +8,7 @@ import { copyText } from './clipboard';
 import { friendlyDate } from './dates';
 import { FileTypeIcon } from './FileTypeIcon';
 import type { IHostActions, IStrings } from './IModernSearchProps';
+import { rowActions, rowCompact, rowFull, rowMeta, rowSummary, rowTitle, rowTitleFull } from './sharedStyles';
 
 const useStyles = makeStyles({
   row: {
@@ -15,103 +16,49 @@ const useStyles = makeStyles({
     display: 'flex',
     alignItems: 'center',
     gap: tokens.spacingHorizontalM,
-    borderRadius: tokens.borderRadiusLarge,
-    transitionProperty: 'background-color, border-color',
+    transitionProperty: 'background-color',
     transitionDuration: tokens.durationFaster,
     ':hover .ms-actions': { opacity: 1 },
     ':focus-within .ms-actions': { opacity: 1 }
   },
-  compact: {
-    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalS}`,
-    ':hover': { backgroundColor: tokens.colorSubtleBackgroundHover }
-  },
-  full: {
-    alignItems: 'flex-start',
-    padding: `${tokens.spacingVerticalM} ${tokens.spacingHorizontalL}`,
-    backgroundColor: tokens.colorNeutralBackground1,
-    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
-    ':hover': { border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke1Hover}`, backgroundColor: tokens.colorNeutralBackground1Hover }
-  },
+  compact: rowCompact,
+  full: { ...rowFull, alignItems: 'flex-start', gap: tokens.spacingHorizontalL },
   body: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0, flexGrow: 1 },
-  title: {
-    color: tokens.colorNeutralForeground1,
-    fontSize: tokens.fontSizeBase300,
-    lineHeight: tokens.lineHeightBase300,
-    fontWeight: tokens.fontWeightSemibold,
-    textDecorationLine: 'none',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-    outlineStyle: 'none',
-    ':hover': { textDecorationLine: 'underline', color: tokens.colorBrandForeground1 },
-    // Stretch the link over the whole row so the row is clickable.
-    '::after': { content: '""', position: 'absolute', inset: 0, borderRadius: tokens.borderRadiusLarge },
-    ':focus-visible::after': { outline: `${tokens.strokeWidthThick} solid ${tokens.colorStrokeFocus2}` }
-  },
-  titleFull: {
-    fontSize: tokens.fontSizeBase400,
-    lineHeight: tokens.lineHeightBase400,
-    whiteSpace: 'normal',
-    display: '-webkit-box',
-    WebkitLineClamp: 2,
-    WebkitBoxOrient: 'vertical'
-  },
+  title: rowTitle,
+  titleFull: rowTitleFull,
   meta: {
+    ...rowMeta,
     display: 'flex',
     alignItems: 'center',
     flexWrap: 'wrap',
     columnGap: tokens.spacingHorizontalXS,
-    color: tokens.colorNeutralForeground3,
-    fontSize: tokens.fontSizeBase200,
-    lineHeight: tokens.lineHeightBase200,
     minWidth: 0
   },
-  site: { color: tokens.colorNeutralForeground2, fontWeight: tokens.fontWeightSemibold },
+  site: { color: tokens.colorNeutralForeground2 },
   dot: { color: tokens.colorNeutralForeground4 },
   summary: {
+    ...rowSummary,
     marginTop: tokens.spacingVerticalXS,
-    color: tokens.colorNeutralForeground2,
-    fontSize: tokens.fontSizeBase200,
-    lineHeight: tokens.lineHeightBase300,
-    display: '-webkit-box',
-    WebkitLineClamp: 2,
-    WebkitBoxOrient: 'vertical',
-    overflow: 'hidden',
     '& mark': {
       backgroundColor: 'transparent',
       color: tokens.colorNeutralForeground1,
-      fontWeight: tokens.fontWeightSemibold,
-      boxShadow: `inset 0 -0.45em 0 ${tokens.colorBrandBackground2}`
+      fontWeight: tokens.fontWeightSemibold
     }
   },
-  // Floating toolbar over the row's right edge: it takes no width from the text.
-  actions: {
-    position: 'absolute',
-    zIndex: 1,
-    right: tokens.spacingHorizontalS,
-    top: '50%',
-    transform: 'translateY(-50%)',
-    display: 'flex',
-    gap: '2px',
-    padding: '2px',
-    borderRadius: tokens.borderRadiusMedium,
-    backgroundColor: tokens.colorNeutralBackground1,
-    boxShadow: tokens.shadow4,
-    opacity: 0,
-    transitionProperty: 'opacity',
-    transitionDuration: tokens.durationFaster,
-    '@media (hover: none)': { opacity: 1 }
-  },
+  actions: { ...rowActions, top: '50%', transform: 'translateY(-50%)' },
   actionsTop: { top: tokens.spacingVerticalM, transform: 'none' },
   thumb: {
     flexShrink: 0,
-    width: '88px',
-    height: '64px',
+    width: '96px',
+    aspectRatio: '4 / 3',
     objectFit: 'cover',
     objectPosition: 'top',
     borderRadius: tokens.borderRadiusMedium,
-    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
-    backgroundColor: tokens.colorNeutralBackground3
+    outline: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
+    outlineOffset: '-1px',
+    backgroundColor: tokens.colorNeutralBackground3,
+    // In a narrow results column the text needs the room more than the picture.
+    '@container (max-width: 480px)': { width: '64px' }
   },
   actionsVisible: { opacity: 1 },
   srOnly: { position: 'absolute', width: '1px', height: '1px', overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap' }

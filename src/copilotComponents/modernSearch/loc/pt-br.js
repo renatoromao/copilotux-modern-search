@@ -47,7 +47,7 @@ define([], function() {
     "EmptyNoFilters": "Tente outras palavras-chave.",
     "ErrorTitle": "A pesquisa falhou",
     "ErrorForbidden": "Você não tem permissão para pesquisar este conteúdo.",
-    "ErrorThrottled": "A pesquisa está ocupada agora. Aguarde um pouco e tente de novo.",
+    "ErrorThrottled": "Muitas pesquisas ao mesmo tempo. Tente de novo em instantes.",
     "ErrorGeneric": "O Microsoft Graph retornou um erro.",
     "TryAgain": "Tentar de novo",
 

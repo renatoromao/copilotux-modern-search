@@ -1,26 +1,28 @@
 import * as React from 'react';
-import { Caption1, Subtitle2, Title3, makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
-import { Search20Regular, Search24Regular } from '@fluentui/react-icons';
+import { makeStyles, mergeClasses, tokens } from '@fluentui/react-components';
 
 import { format } from '../services/textUtils';
 import type { IStrings } from './IModernSearchProps';
 
 const useStyles = makeStyles({
-  root: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalM, minWidth: 0 },
-  badge: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-    borderRadius: tokens.borderRadiusCircular,
-    backgroundColor: tokens.colorBrandBackground2,
-    color: tokens.colorBrandForeground2
+  root: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 },
+  title: {
+    margin: 0,
+    color: tokens.colorNeutralForeground1,
+    fontFamily: tokens.fontFamilyBase,
+    fontWeight: tokens.fontWeightSemibold,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap'
   },
-  badgeMedium: { width: '32px', height: '32px', fontSize: '18px' },
-  badgeLarge: { width: '44px', height: '44px', fontSize: '24px' },
-  text: { display: 'flex', flexDirection: 'column', minWidth: 0 },
-  title: { margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-  count: { color: tokens.colorNeutralForeground3 }
+  medium: { fontSize: tokens.fontSizeBase400, lineHeight: tokens.lineHeightBase400 },
+  large: { fontSize: tokens.fontSizeHero700, lineHeight: tokens.lineHeightHero700, letterSpacing: '-0.01em' },
+  count: {
+    color: tokens.colorNeutralForeground3,
+    fontSize: tokens.fontSizeBase200,
+    lineHeight: tokens.lineHeightBase200,
+    fontVariantNumeric: 'tabular-nums'
+  }
 });
 
 export interface IResultsHeaderProps {
@@ -31,7 +33,7 @@ export interface IResultsHeaderProps {
   size: 'medium' | 'large';
 }
 
-/** Search icon, the query as the title, and the result count underneath. */
+/** The query as the title, with the result count underneath. */
 export function ResultsHeader(props: IResultsHeaderProps): React.ReactElement {
   const { query, total, strings, size } = props;
   const styles = useStyles();
@@ -42,20 +44,14 @@ export function ResultsHeader(props: IResultsHeaderProps): React.ReactElement {
       : total === 1
         ? strings.ResultsSingular
         : format(strings.ResultsPlural, total.toLocaleString());
-  const TitleText = size === 'large' ? Title3 : Subtitle2;
   return (
     <div className={styles.root}>
-      <span className={mergeClasses(styles.badge, size === 'large' ? styles.badgeLarge : styles.badgeMedium)} aria-hidden="true">
-        {size === 'large' ? <Search24Regular /> : <Search20Regular />}
+      <h2 className={mergeClasses(styles.title, size === 'large' ? styles.large : styles.medium)} title={title}>
+        {title}
+      </h2>
+      <span className={styles.count} role="status">
+        {count}
       </span>
-      <div className={styles.text}>
-        <TitleText as="h2" className={styles.title} title={title}>
-          {title}
-        </TitleText>
-        <Caption1 className={styles.count} role="status">
-          {count}
-        </Caption1>
-      </div>
     </div>
   );
 }

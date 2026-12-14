@@ -10,6 +10,18 @@ Download the `.sppkg` from [Releases](https://github.com/renatoromao/copilotux-m
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-13
+
+A visual refresh. Settings, tool props and permissions are unchanged; upload it over `2.0.1` in the App Catalog.
+
+### Changed
+
+- Quieter, more consistent look: results on one surface with hairline dividers instead of stacked cards, a frameless refiner panel, the query as a larger title without the search badge, and counts as plain numbers.
+- Selected filters, list options, layout and page number use tinted or neutral highlights, so solid blue is left for the main action.
+- File icons are outlined tiles with a coloured glyph.
+- The full-screen layout adapts to the width of the Copilot frame (container queries) instead of the browser window.
+- The message shown when Microsoft Graph throttles searches now says what happened: "Too many searches at once. Try again in a moment."
+
 ## [2.0.1] - 2026-12-13
 
 Documentation only; the package works the same as `2.0.0`.
@@ -49,6 +61,7 @@ The last build before releases were published on GitHub. Builds `1.26.12.1` to `
 - The inline frame no longer keeps its loading height, so results and "See all" are no longer cut off.
 - The full screen background fills the whole frame.
 
-[Unreleased]: https://github.com/renatoromao/copilotux-modern-search/compare/v2.0.1...develop
+[Unreleased]: https://github.com/renatoromao/copilotux-modern-search/compare/v2.1.0...develop
+[2.1.0]: https://github.com/renatoromao/copilotux-modern-search/compare/v2.0.1...v2.1.0
 [2.0.1]: https://github.com/renatoromao/copilotux-modern-search/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/renatoromao/copilotux-modern-search/releases/tag/v2.0.0
