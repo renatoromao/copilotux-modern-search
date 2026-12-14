@@ -51,6 +51,10 @@ People install this in their tenants, so a pull request must not:
 - rename or remove a tool prop, a setting in `settings/searchSettings.ts` or a Graph permission without keeping the old one working. If that can't be avoided, say so in the pull request; it needs a major version;
 - change versions. The maintainer sets them when releasing.
 
+## License
+
+By opening a pull request, you agree that your contribution is licensed under the project's [MIT License](LICENSE).
+
 ## Releases
 
 The maintainer merges `develop` into `main` and publishes releases; see [docs/releasing.md](docs/releasing.md). Your change ships in the next release after it is merged, and the release notes list your pull request.

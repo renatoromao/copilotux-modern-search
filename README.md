@@ -217,7 +217,7 @@ The component runs inside your Microsoft 365 tenant. It calls only Microsoft Gra
 
 ## License
 
-No license has been chosen yet. All rights reserved by the author until one is added.
+[MIT](LICENSE). You can use, change and redistribute it, including commercially, as long as the copyright notice stays with the code.
 
 ## Author
 

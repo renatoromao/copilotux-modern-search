@@ -10,6 +10,10 @@ Download the `.sppkg` from [Releases](https://github.com/renatoromao/copilotux-m
 
 ## [Unreleased]
 
+### Added
+
+- [MIT License](https://github.com/renatoromao/copilotux-modern-search/blob/main/LICENSE) and a [contributing guide](https://github.com/renatoromao/copilotux-modern-search/blob/main/CONTRIBUTING.md).
+
 ## [2.0.0] - 2026-12-13
 
 The first release published on GitHub. It has every feature of the `1.26.12.3` build listed in the [changelog](https://github.com/renatoromao/copilotux-modern-search/blob/main/CHANGELOG.md); upload it over that build in the App Catalog.
