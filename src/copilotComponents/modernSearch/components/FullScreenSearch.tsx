@@ -37,6 +37,7 @@ import { EmptyView, ErrorView, LoadingView } from './StatusViews';
 import type { SearchState } from './useSearch';
 import { useThumbnails, useVerticalCounts } from './useSearchExtras';
 import { VerticalTabs } from './VerticalTabs';
+import { dividedList } from './sharedStyles';
 
 export const FULLSCREEN_PAGE_SIZE: number = 10;
 export const PEOPLE_PAGE_SIZE: number = 12;
@@ -46,21 +47,24 @@ const useStyles = makeStyles({
     flexGrow: 1,
     minHeight: '100%',
     boxSizing: 'border-box',
-    backgroundColor: tokens.colorNeutralBackground2
+    backgroundColor: tokens.colorNeutralBackground1,
+    // The host frame, not the browser window, decides the width: lay out by container.
+    containerType: 'inline-size',
+    containerName: 'ms-fullscreen'
   },
   inner: {
     display: 'flex',
     flexDirection: 'column',
-    gap: tokens.spacingVerticalL,
+    gap: tokens.spacingVerticalXL,
     maxWidth: '1180px',
     margin: '0 auto',
-    padding: `${tokens.spacingVerticalXL} ${tokens.spacingHorizontalXL}`,
-    '@media (max-width: 640px)': { padding: tokens.spacingHorizontalM }
+    padding: `${tokens.spacingVerticalXXL} ${tokens.spacingHorizontalXXL}`,
+    '@container ms-fullscreen (max-width: 640px)': { padding: tokens.spacingHorizontalM }
   },
   top: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM },
   toolbar: {
     display: 'flex',
-    alignItems: 'center',
+    alignItems: 'flex-end',
     justifyContent: 'space-between',
     flexWrap: 'wrap',
     gap: tokens.spacingHorizontalM
@@ -70,11 +74,17 @@ const useStyles = makeStyles({
     display: 'inline-flex',
     padding: '2px',
     gap: '2px',
-    borderRadius: tokens.borderRadiusCircular,
-    backgroundColor: tokens.colorNeutralBackground1,
-    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`
+    borderRadius: tokens.borderRadiusMedium,
+    backgroundColor: tokens.colorNeutralBackground3
   },
-  sort: { minWidth: '168px' },
+  segment: { minWidth: '28px', color: tokens.colorNeutralForeground3 },
+  segmentOn: {
+    color: tokens.colorNeutralForeground1,
+    backgroundColor: tokens.colorNeutralBackground1,
+    boxShadow: tokens.shadow2,
+    ':hover': { backgroundColor: tokens.colorNeutralBackground1, color: tokens.colorNeutralForeground1 }
+  },
+  sort: { minWidth: '160px' },
   tabsRow: {
     // Many verticals: scroll sideways instead of overflowing the frame.
     overflowX: 'auto',
@@ -84,35 +94,39 @@ const useStyles = makeStyles({
   },
   layout: {
     display: 'grid',
-    gridTemplateColumns: '264px minmax(0, 1fr)',
-    gap: tokens.spacingHorizontalXL,
+    gridTemplateColumns: '232px minmax(0, 1fr)',
+    columnGap: tokens.spacingHorizontalXXXL,
+    rowGap: tokens.spacingVerticalXL,
     alignItems: 'start',
-    '@media (max-width: 720px)': { gridTemplateColumns: 'minmax(0, 1fr)' }
+    '@container ms-fullscreen (max-width: 760px)': { gridTemplateColumns: 'minmax(0, 1fr)' }
   },
   layoutNoPanel: { gridTemplateColumns: 'minmax(0, 1fr)' },
-  panelSticky: { position: 'sticky', top: tokens.spacingVerticalL, '@media (max-width: 720px)': { position: 'static' } },
-  results: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS, minWidth: 0 },
+  panelSticky: {
+    position: 'sticky',
+    top: tokens.spacingVerticalL,
+    '@container ms-fullscreen (max-width: 760px)': { position: 'static' }
+  },
+  results: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM, minWidth: 0 },
   progress: { height: '2px', marginBottom: '-2px' },
   progressHidden: { visibility: 'hidden' },
   list: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: tokens.spacingVerticalS,
+    ...dividedList,
+    // Pull the hover background out to the column edge while the text stays aligned.
+    margin: `0 calc(${tokens.spacingHorizontalS} * -1)`,
     transitionProperty: 'opacity',
     transitionDuration: tokens.durationNormal
   },
   grid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))',
-    gap: tokens.spacingHorizontalM,
+    gridTemplateColumns: 'repeat(auto-fill, minmax(208px, 1fr))',
+    gap: tokens.spacingHorizontalL,
     transitionProperty: 'opacity',
     transitionDuration: tokens.durationNormal
   },
-  loading: { opacity: 0.55 },
+  loading: { opacity: 0.5 },
   emptyCard: {
-    borderRadius: tokens.borderRadiusXLarge,
-    backgroundColor: tokens.colorNeutralBackground1,
-    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`
+    borderRadius: tokens.borderRadiusLarge,
+    border: `${tokens.strokeWidthThin} dashed ${tokens.colorNeutralStroke2}`
   }
 });
 
@@ -287,8 +301,8 @@ export function FullScreenSearch(p: IFullScreenSearchProps): React.ReactElement 
                 <div className={styles.segmented} role="radiogroup" aria-label={strings.LayoutLabel}>
                   <Tooltip content={strings.LayoutList} relationship="label" withArrow>
                     <ToggleButton
-                      appearance={props.layout === 'list' ? 'primary' : 'subtle'}
-                      shape="circular"
+                      className={mergeClasses(styles.segment, props.layout === 'list' && styles.segmentOn)}
+                      appearance="subtle"
                       size="small"
                       role="radio"
                       aria-checked={props.layout === 'list'}
@@ -299,8 +313,8 @@ export function FullScreenSearch(p: IFullScreenSearchProps): React.ReactElement 
                   </Tooltip>
                   <Tooltip content={strings.LayoutCards} relationship="label" withArrow>
                     <ToggleButton
-                      appearance={props.layout === 'cards' ? 'primary' : 'subtle'}
-                      shape="circular"
+                      className={mergeClasses(styles.segment, props.layout === 'cards' && styles.segmentOn)}
+                      appearance="subtle"
                       size="small"
                       role="radio"
                       aria-checked={props.layout === 'cards'}
@@ -311,8 +325,8 @@ export function FullScreenSearch(p: IFullScreenSearchProps): React.ReactElement 
                   </Tooltip>
                   <Tooltip content={strings.LayoutTable} relationship="label" withArrow>
                     <ToggleButton
-                      appearance={props.layout === 'table' ? 'primary' : 'subtle'}
-                      shape="circular"
+                      className={mergeClasses(styles.segment, props.layout === 'table' && styles.segmentOn)}
+                      appearance="subtle"
                       size="small"
                       role="radio"
                       aria-checked={props.layout === 'table'}
@@ -324,7 +338,6 @@ export function FullScreenSearch(p: IFullScreenSearchProps): React.ReactElement 
                 </div>
                 <ToggleButton
                   appearance="subtle"
-                  shape="circular"
                   icon={<Filter20Regular />}
                   checked={showFilters}
                   aria-expanded={showFilters}
@@ -336,7 +349,7 @@ export function FullScreenSearch(p: IFullScreenSearchProps): React.ReactElement 
                 <Dropdown
                   id={sortId}
                   className={styles.sort}
-                  appearance="filled-lighter"
+                  appearance="outline"
                   aria-label={strings.SortLabel}
                   expandIcon={<ArrowSort20Regular />}
                   value={sortLabel(props.sortBy, strings)}
@@ -377,7 +390,7 @@ export function FullScreenSearch(p: IFullScreenSearchProps): React.ReactElement 
             <ProgressBar
               className={mergeClasses(styles.progress, !(isLoading && data) && styles.progressHidden)}
               thickness="medium"
-              shape="rounded"
+              shape="square"
               aria-hidden="true"
             />
             <SpellingSuggestion suggestion={data?.suggestion} onApply={(query) => p.onChange({ ...props, query })} strings={strings} />

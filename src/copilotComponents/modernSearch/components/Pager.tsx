@@ -13,8 +13,13 @@ const useStyles = makeStyles({
     gap: tokens.spacingHorizontalXS,
     paddingTop: tokens.spacingVerticalS
   },
-  page: { minWidth: '32px' },
-  current: { pointerEvents: 'none' },
+  page: { minWidth: '32px', fontVariantNumeric: 'tabular-nums', fontWeight: tokens.fontWeightRegular, color: tokens.colorNeutralForeground2 },
+  current: {
+    pointerEvents: 'none',
+    fontWeight: tokens.fontWeightSemibold,
+    color: tokens.colorNeutralForeground1,
+    backgroundColor: tokens.colorSubtleBackgroundSelected
+  },
   gap: { color: tokens.colorNeutralForeground3, padding: `0 ${tokens.spacingHorizontalXS}` }
 });
 
@@ -53,7 +58,6 @@ export function Pager(p: IPagerProps): React.ReactElement {
     <nav className={styles.pager} aria-label={p.strings.PagerLabel}>
       <Button
         appearance="subtle"
-        shape="circular"
         icon={<ChevronLeft20Regular />}
         disabled={p.page === 0}
         aria-label={p.strings.PagerPrevious}
@@ -66,8 +70,7 @@ export function Pager(p: IPagerProps): React.ReactElement {
           <Button
             key={n}
             className={mergeClasses(styles.page, n === p.page && styles.current)}
-            appearance={n === p.page ? 'primary' : 'subtle'}
-            shape="circular"
+            appearance="subtle"
             aria-current={n === p.page ? 'page' : undefined}
             aria-label={format(p.strings.PagerStatus, n + 1, pageCount)}
             onClick={() => p.onChange(n)}
@@ -78,7 +81,6 @@ export function Pager(p: IPagerProps): React.ReactElement {
       )}
       <Button
         appearance="subtle"
-        shape="circular"
         icon={<ChevronRight20Regular />}
         disabled={!hasNext}
         aria-label={p.strings.PagerNext}

@@ -6,6 +6,7 @@ import type { ISearchResult } from '../models/ISearchResult';
 import { copyText } from './clipboard';
 import { friendlyDate } from './dates';
 import type { IHostActions, IStrings } from './IModernSearchProps';
+import { rowActions, rowCompact, rowFull, rowMeta, rowSummary, rowTitle } from './sharedStyles';
 
 const useStyles = makeStyles({
   row: {
@@ -13,20 +14,12 @@ const useStyles = makeStyles({
     display: 'flex',
     alignItems: 'center',
     gap: tokens.spacingHorizontalM,
-    borderRadius: tokens.borderRadiusLarge,
     ':hover .ms-site-actions': { opacity: 1 },
     ':focus-within .ms-site-actions': { opacity: 1 }
   },
-  compact: {
-    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalS}`,
-    ':hover': { backgroundColor: tokens.colorSubtleBackgroundHover }
-  },
-  full: {
-    padding: `${tokens.spacingVerticalM} ${tokens.spacingHorizontalL}`,
-    backgroundColor: tokens.colorNeutralBackground1,
-    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
-    ':hover': { border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke1Hover}`, backgroundColor: tokens.colorNeutralBackground1Hover }
-  },
+  compact: rowCompact,
+  full: { ...rowFull, gap: tokens.spacingHorizontalL },
+  // Site logos in SharePoint are solid initials tiles; keep that convention.
   tile: {
     display: 'inline-flex',
     alignItems: 'center',
@@ -34,12 +27,12 @@ const useStyles = makeStyles({
     flexShrink: 0,
     width: '36px',
     height: '36px',
-    borderRadius: tokens.borderRadiusLarge,
+    borderRadius: tokens.borderRadiusMedium,
     color: tokens.colorNeutralForegroundOnBrand,
     fontWeight: tokens.fontWeightSemibold,
-    fontSize: tokens.fontSizeBase400
+    fontSize: tokens.fontSizeBase300
   },
-  tileFull: { width: '40px', height: '40px', borderRadius: tokens.borderRadiusXLarge },
+  tileFull: { width: '40px', height: '40px', borderRadius: tokens.borderRadiusLarge, fontSize: tokens.fontSizeBase400 },
   c0: { backgroundColor: tokens.colorPaletteBlueBorderActive },
   c1: { backgroundColor: tokens.colorPaletteTealForeground2 },
   c2: { backgroundColor: tokens.colorPalettePurpleForeground2 },
@@ -47,55 +40,11 @@ const useStyles = makeStyles({
   c4: { backgroundColor: tokens.colorPaletteGreenForeground1 },
   c5: { backgroundColor: tokens.colorPaletteBerryForeground2 },
   body: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0, flexGrow: 1 },
-  title: {
-    color: tokens.colorNeutralForeground1,
-    fontSize: tokens.fontSizeBase300,
-    lineHeight: tokens.lineHeightBase300,
-    fontWeight: tokens.fontWeightSemibold,
-    textDecorationLine: 'none',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-    outlineStyle: 'none',
-    ':hover': { textDecorationLine: 'underline', color: tokens.colorBrandForeground1 },
-    '::after': { content: '""', position: 'absolute', inset: 0, borderRadius: tokens.borderRadiusLarge },
-    ':focus-visible::after': { outline: `${tokens.strokeWidthThick} solid ${tokens.colorStrokeFocus2}` }
-  },
+  title: rowTitle,
   titleFull: { fontSize: tokens.fontSizeBase400, lineHeight: tokens.lineHeightBase400 },
-  meta: {
-    color: tokens.colorNeutralForeground3,
-    fontSize: tokens.fontSizeBase200,
-    lineHeight: tokens.lineHeightBase200,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap'
-  },
-  description: {
-    color: tokens.colorNeutralForeground2,
-    fontSize: tokens.fontSizeBase200,
-    lineHeight: tokens.lineHeightBase300,
-    display: '-webkit-box',
-    WebkitLineClamp: 2,
-    WebkitBoxOrient: 'vertical',
-    overflow: 'hidden'
-  },
-  actions: {
-    position: 'absolute',
-    zIndex: 1,
-    right: tokens.spacingHorizontalS,
-    top: '50%',
-    transform: 'translateY(-50%)',
-    display: 'flex',
-    gap: '2px',
-    padding: '2px',
-    borderRadius: tokens.borderRadiusMedium,
-    backgroundColor: tokens.colorNeutralBackground1,
-    boxShadow: tokens.shadow4,
-    opacity: 0,
-    transitionProperty: 'opacity',
-    transitionDuration: tokens.durationFaster,
-    '@media (hover: none)': { opacity: 1 }
-  },
+  meta: rowMeta,
+  description: rowSummary,
+  actions: { ...rowActions, top: '50%', transform: 'translateY(-50%)' },
   visible: { opacity: 1 }
 });
 

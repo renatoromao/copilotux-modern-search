@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { Button, Divider, Input, Label, ToggleButton, makeStyles, mergeClasses, tokens, useId } from '@fluentui/react-components';
+import { Button, Input, Label, ToggleButton, makeStyles, mergeClasses, tokens, useId } from '@fluentui/react-components';
 
 import { DATE_RANGES, SIZE_RANGES, type INormalizedSearchProps } from '../models/ISearchProps';
 import type { IRefinerSetting, ISearchSettings } from '../settings/searchSettings';
@@ -7,71 +7,72 @@ import type { IRefiner, IRefinerBucket, RefinerField } from '../models/ISearchRe
 import { FileTypeIcon } from './FileTypeIcon';
 import { dateRangeLabel, sizeLabel } from './filterLabels';
 import type { IStrings } from './IModernSearchProps';
+import { count as countStyle } from './sharedStyles';
 
 const useStyles = makeStyles({
-  panel: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: tokens.spacingVerticalM,
-    padding: tokens.spacingHorizontalL,
-    borderRadius: tokens.borderRadiusXLarge,
-    backgroundColor: tokens.colorNeutralBackground1,
-    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`
-  },
+  panel: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXL },
   header: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', minHeight: '24px' },
-  heading: { margin: 0, fontSize: tokens.fontSizeBase400, lineHeight: tokens.lineHeightBase400, fontWeight: tokens.fontWeightSemibold },
+  heading: {
+    margin: 0,
+    color: tokens.colorNeutralForeground1,
+    fontSize: tokens.fontSizeBase300,
+    lineHeight: tokens.lineHeightBase300,
+    fontWeight: tokens.fontWeightSemibold
+  },
   section: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS },
   sectionTitle: {
     margin: 0,
-    fontSize: tokens.fontSizeBase300,
-    lineHeight: tokens.lineHeightBase300,
+    fontSize: tokens.fontSizeBase200,
+    lineHeight: tokens.lineHeightBase200,
     fontWeight: tokens.fontWeightSemibold,
-    color: tokens.colorNeutralForeground2
+    color: tokens.colorNeutralForeground3
   },
   pills: { display: 'flex', flexWrap: 'wrap', gap: tokens.spacingHorizontalXS },
   pill: { minWidth: 0, fontWeight: tokens.fontWeightRegular },
-  pillCount: { marginLeft: tokens.spacingHorizontalXXS, color: tokens.colorNeutralForeground3 },
-  pillCountChecked: { color: 'inherit', opacity: 0.85 },
-  list: { display: 'flex', flexDirection: 'column', gap: '2px' },
+  // Selected chip: tinted, not solid, so the one primary button on the page stays the loudest thing.
+  pillChecked: {
+    backgroundColor: tokens.colorBrandBackground2,
+    color: tokens.colorBrandForeground2,
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorBrandStroke2}`,
+    ':hover': {
+      backgroundColor: tokens.colorBrandBackground2Hover,
+      color: tokens.colorBrandForeground2,
+      border: `${tokens.strokeWidthThin} solid ${tokens.colorBrandStroke2}`
+    },
+    ':hover:active': { backgroundColor: tokens.colorBrandBackground2Pressed, color: tokens.colorBrandForeground2 }
+  },
+  pillCount: { ...countStyle, marginLeft: tokens.spacingHorizontalXS },
+  pillCountChecked: { color: 'inherit' },
+  list: { display: 'flex', flexDirection: 'column', gap: '1px', marginLeft: `calc(${tokens.spacingHorizontalS} * -1)` },
   option: {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: tokens.spacingHorizontalS,
     width: '100%',
-    padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalS}`,
+    minHeight: '30px',
+    padding: `${tokens.spacingVerticalXXS} ${tokens.spacingHorizontalS}`,
     border: 'none',
     borderRadius: tokens.borderRadiusMedium,
     backgroundColor: 'transparent',
-    color: tokens.colorNeutralForeground1,
+    color: tokens.colorNeutralForeground2,
     fontFamily: tokens.fontFamilyBase,
     fontSize: tokens.fontSizeBase300,
     lineHeight: tokens.lineHeightBase300,
     textAlign: 'left',
     cursor: 'pointer',
-    ':hover': { backgroundColor: tokens.colorSubtleBackgroundHover },
+    ':hover': { backgroundColor: tokens.colorSubtleBackgroundHover, color: tokens.colorNeutralForeground1 },
     ':focus-visible': { outline: `${tokens.strokeWidthThick} solid ${tokens.colorStrokeFocus2}` }
   },
   optionSelected: {
-    backgroundColor: tokens.colorBrandBackground2,
-    color: tokens.colorBrandForeground2,
+    backgroundColor: tokens.colorSubtleBackgroundSelected,
+    color: tokens.colorNeutralForeground1,
     fontWeight: tokens.fontWeightSemibold,
-    ':hover': { backgroundColor: tokens.colorBrandBackground2Hover }
+    boxShadow: `inset 2px 0 0 ${tokens.colorCompoundBrandStroke}`,
+    ':hover': { backgroundColor: tokens.colorSubtleBackgroundHover }
   },
   optionLabel: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
-  count: {
-    flexShrink: 0,
-    minWidth: '20px',
-    padding: '0 6px',
-    borderRadius: tokens.borderRadiusCircular,
-    backgroundColor: tokens.colorNeutralBackground3,
-    color: tokens.colorNeutralForeground3,
-    fontSize: tokens.fontSizeBase100,
-    lineHeight: '18px',
-    textAlign: 'center',
-    fontWeight: tokens.fontWeightRegular
-  },
-  countSelected: { backgroundColor: tokens.colorNeutralBackground1, color: tokens.colorBrandForeground2 },
+  count: { ...countStyle, flexShrink: 0 },
   custom: {
     display: 'grid',
     gridTemplateColumns: '1fr 1fr',
@@ -160,7 +161,7 @@ export function RefinerPanel(p: IRefinerPanelProps): React.ReactElement {
       >
         <span className={styles.optionLabel}>{label}</span>
         {count !== undefined && count > 0 && (
-          <span className={mergeClasses(styles.count, selected && styles.countSelected)}>{count.toLocaleString()}</span>
+          <span className={styles.count}>{count.toLocaleString()}</span>
         )}
       </button>
     );
@@ -177,7 +178,6 @@ export function RefinerPanel(p: IRefinerPanelProps): React.ReactElement {
           <>
             {typeBuckets.length > 0 && (
         <>
-          <Divider />
           <section className={styles.section} aria-label={strings.FileTypeRefiner}>
             <h4 className={styles.sectionTitle}>{strings.FileTypeRefiner}</h4>
             <div className={styles.pills}>
@@ -187,12 +187,11 @@ export function RefinerPanel(p: IRefinerPanelProps): React.ReactElement {
                 return (
                   <ToggleButton
                     key={type}
-                    className={styles.pill}
-                    shape="circular"
+                    className={mergeClasses(styles.pill, checked && styles.pillChecked)}
                     size="small"
-                    appearance={checked ? 'primary' : 'outline'}
+                    appearance="outline"
                     checked={checked}
-                    icon={checked ? undefined : <FileTypeIcon fileType={type} variant="bare" />}
+                    icon={<FileTypeIcon fileType={type} variant="bare" />}
                     onClick={() => toggleType(type)}
                   >
                     {type.toUpperCase()}
@@ -215,7 +214,6 @@ export function RefinerPanel(p: IRefinerPanelProps): React.ReactElement {
           <>
       {siteBuckets.length > 0 && (
         <>
-          <Divider />
           <section className={styles.section}>
             <h4 className={styles.sectionTitle} id={`${p.id}-site`}>{strings.SiteRefiner}</h4>
             <div className={styles.list} role="radiogroup" aria-labelledby={`${p.id}-site`}>
@@ -232,7 +230,6 @@ export function RefinerPanel(p: IRefinerPanelProps): React.ReactElement {
           <>
       {authorBuckets.length > 0 && (
         <>
-          <Divider />
           <section className={styles.section}>
             <h4 className={styles.sectionTitle} id={`${p.id}-author`}>{strings.AuthorRefiner}</h4>
             <div className={styles.list} role="radiogroup" aria-labelledby={`${p.id}-author`}>
@@ -247,7 +244,6 @@ export function RefinerPanel(p: IRefinerPanelProps): React.ReactElement {
       case 'date':
         return (
           <>
-      <Divider />
       <section className={styles.section} aria-label={strings.DateRefiner}>
         <h4 className={styles.sectionTitle}>{strings.DateRefiner}</h4>
         <div className={styles.pills} role="radiogroup" aria-label={strings.DateRefiner}>
@@ -256,10 +252,9 @@ export function RefinerPanel(p: IRefinerPanelProps): React.ReactElement {
             return (
               <ToggleButton
                 key={range}
-                className={styles.pill}
-                shape="circular"
+                className={mergeClasses(styles.pill, checked && styles.pillChecked)}
                 size="small"
-                appearance={checked ? 'primary' : 'outline'}
+                appearance="outline"
                 checked={checked}
                 role="radio"
                 aria-checked={checked}
@@ -273,10 +268,9 @@ export function RefinerPanel(p: IRefinerPanelProps): React.ReactElement {
             );
           })}
           <ToggleButton
-            className={styles.pill}
-            shape="circular"
+            className={mergeClasses(styles.pill, props.dateRange === 'custom' && styles.pillChecked)}
             size="small"
-            appearance={props.dateRange === 'custom' ? 'primary' : 'outline'}
+            appearance="outline"
             checked={props.dateRange === 'custom' || customOpen}
             aria-expanded={customOpen}
             onClick={() => setCustomOpen((v) => !v)}
@@ -294,7 +288,7 @@ export function RefinerPanel(p: IRefinerPanelProps): React.ReactElement {
               <Label htmlFor={toId} size="small">{strings.DateTo}</Label>
               <Input id={toId} className={styles.dateInput} type="date" size="small" value={to} min={from || undefined} onChange={(_e, d) => setTo(d.value)} />
             </div>
-            <Button className={styles.apply} size="small" appearance="primary" shape="circular" onClick={applyCustom}>
+            <Button className={styles.apply} size="small" appearance="primary" onClick={applyCustom}>
               {strings.Apply}
             </Button>
           </div>
@@ -305,8 +299,7 @@ export function RefinerPanel(p: IRefinerPanelProps): React.ReactElement {
       case 'size':
         return (
           <>
-            <Divider />
-            <section className={styles.section} aria-label={strings.SizeRefiner}>
+              <section className={styles.section} aria-label={strings.SizeRefiner}>
               <h4 className={styles.sectionTitle}>{strings.SizeRefiner}</h4>
               <div className={styles.pills} role="radiogroup" aria-label={strings.SizeRefiner}>
                 {SIZE_RANGES.map((size) => {
@@ -314,10 +307,9 @@ export function RefinerPanel(p: IRefinerPanelProps): React.ReactElement {
                   return (
                     <ToggleButton
                       key={size}
-                      className={styles.pill}
-                      shape="circular"
+                      className={mergeClasses(styles.pill, checked && styles.pillChecked)}
                       size="small"
-                      appearance={checked ? 'primary' : 'outline'}
+                      appearance="outline"
                       checked={checked}
                       role="radio"
                       aria-checked={checked}
@@ -347,8 +339,7 @@ export function RefinerPanel(p: IRefinerPanelProps): React.ReactElement {
         const headingId: string = `${p.id}-ref-${field}`;
         return buckets.length === 0 ? null : (
           <>
-            <Divider />
-            <section className={styles.section}>
+              <section className={styles.section}>
               <h4 className={styles.sectionTitle} id={headingId}>{r.label}</h4>
               <div className={styles.list} role="radiogroup" aria-labelledby={headingId}>
                 {option(current, '', strings.AnyValue, set)}

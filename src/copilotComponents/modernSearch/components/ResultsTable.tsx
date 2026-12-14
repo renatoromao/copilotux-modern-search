@@ -24,27 +24,27 @@ import type { IHostActions, IStrings } from './IModernSearchProps';
 
 const useStyles = makeStyles({
   wrapper: {
-    borderRadius: tokens.borderRadiusXLarge,
+    borderRadius: tokens.borderRadiusLarge,
     backgroundColor: tokens.colorNeutralBackground1,
     border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
     overflowX: 'auto'
   },
   table: { minWidth: '640px' },
-  headerCell: { fontWeight: tokens.fontWeightSemibold, color: tokens.colorNeutralForeground2 },
-  nameCol: { width: '44%' },
-  siteCol: { width: '18%' },
-  byCol: { width: '16%' },
-  dateCol: { width: '12%' },
+  headerCell: { fontWeight: tokens.fontWeightSemibold, color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200 },
+  nameCol: { width: '42%' },
+  siteCol: { width: '17%' },
+  byCol: { width: '15%' },
+  dateCol: { width: '16%' },
   actionsCol: { width: '112px' },
   row: { ':hover .ms-row-actions': { opacity: 1 }, ':focus-within .ms-row-actions': { opacity: 1 } },
   name: {
     color: tokens.colorNeutralForeground1,
     fontWeight: tokens.fontWeightSemibold,
     textDecorationLine: 'none',
-    ':hover': { textDecorationLine: 'underline', color: tokens.colorBrandForeground1 }
+    ':hover': { textDecorationLine: 'underline', textUnderlineOffset: '2px' }
   },
   ellipsis: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', display: 'block' },
-  muted: { color: tokens.colorNeutralForeground3 },
+  muted: { color: tokens.colorNeutralForeground3, fontVariantNumeric: 'tabular-nums' },
   actions: {
     display: 'flex',
     gap: '2px',

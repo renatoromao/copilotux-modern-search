@@ -27,20 +27,21 @@ const useStyles = makeStyles({
     display: 'flex',
     flexDirection: 'column',
     gap: tokens.spacingVerticalM,
-    padding: tokens.spacingHorizontalL,
-    backgroundColor: tokens.colorNeutralBackground1
+    padding: `${tokens.spacingVerticalL} ${tokens.spacingHorizontalL} ${tokens.spacingVerticalM}`,
+    backgroundColor: tokens.colorNeutralBackground1,
+    containerType: 'inline-size'
   },
   header: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalS },
-  list: { display: 'flex', flexDirection: 'column', gap: '2px', margin: `0 calc(${tokens.spacingHorizontalS} * -1)` },
+  list: { display: 'flex', flexDirection: 'column', gap: '1px', margin: `0 calc(${tokens.spacingHorizontalS} * -1)` },
   footer: {
     display: 'flex',
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: tokens.spacingHorizontalM,
     paddingTop: tokens.spacingVerticalM,
-    borderTop: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`
+    borderTop: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke3}`
   },
-  more: { color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200 }
+  more: { color: tokens.colorNeutralForeground3, fontSize: tokens.fontSizeBase200, fontVariantNumeric: 'tabular-nums' }
 });
 
 export interface IInlineResultsProps {
@@ -106,7 +107,7 @@ export function InlineResults(p: IInlineResultsProps): React.ReactElement {
       {showFooter && (
         <div className={styles.footer}>
           <span className={styles.more}>{hidden > 0 ? format(strings.MoreResults, hidden.toLocaleString()) : ''}</span>
-          <Button appearance="primary" shape="circular" icon={<ArrowMaximize20Regular />} onClick={p.onSeeAll}>
+          <Button appearance="primary" icon={<ArrowMaximize20Regular />} onClick={p.onSeeAll}>
             {strings.SeeAllAndFilter}
           </Button>
         </div>

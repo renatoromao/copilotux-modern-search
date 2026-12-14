@@ -5,6 +5,7 @@ import { Chat20Regular, Checkmark20Regular, Copy20Regular, Mail20Regular } from 
 import type { ISearchResult } from '../models/ISearchResult';
 import { copyText } from './clipboard';
 import type { IHostActions, IStrings } from './IModernSearchProps';
+import { rowCompact } from './sharedStyles';
 
 const useStyles = makeStyles({
   card: {
@@ -15,10 +16,7 @@ const useStyles = makeStyles({
     borderRadius: tokens.borderRadiusLarge,
     minWidth: 0
   },
-  compact: {
-    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalS}`,
-    ':hover': { backgroundColor: tokens.colorSubtleBackgroundHover }
-  },
+  compact: rowCompact,
   full: {
     flexDirection: 'column',
     alignItems: 'center',
@@ -27,7 +25,9 @@ const useStyles = makeStyles({
     padding: `${tokens.spacingVerticalXL} ${tokens.spacingHorizontalL} ${tokens.spacingVerticalL}`,
     backgroundColor: tokens.colorNeutralBackground1,
     border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
-    ':hover': { border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke1Hover}`, backgroundColor: tokens.colorNeutralBackground1Hover }
+    transitionProperty: 'border-color',
+    transitionDuration: tokens.durationFaster,
+    ':hover': { border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke1Hover}` }
   },
   body: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0, flexGrow: 1 },
   bodyFull: { alignItems: 'center', width: '100%' },
