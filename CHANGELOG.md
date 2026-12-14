@@ -10,9 +10,17 @@ Download the `.sppkg` from [Releases](https://github.com/renatoromao/copilotux-m
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-13
+
+Documentation only; the package works the same as `2.0.0`.
+
 ### Added
 
 - [MIT License](https://github.com/renatoromao/copilotux-modern-search/blob/main/LICENSE) and a [contributing guide](https://github.com/renatoromao/copilotux-modern-search/blob/main/CONTRIBUTING.md).
+
+### Changed
+
+- The [release guide](https://github.com/renatoromao/copilotux-modern-search/blob/main/docs/releasing.md) explains the day-to-day branch workflow.
 
 ## [2.0.0] - 2026-12-13
 
@@ -41,5 +49,6 @@ The last build before releases were published on GitHub. Builds `1.26.12.1` to `
 - The inline frame no longer keeps its loading height, so results and "See all" are no longer cut off.
 - The full screen background fills the whole frame.
 
-[Unreleased]: https://github.com/renatoromao/copilotux-modern-search/compare/v2.0.0...develop
+[Unreleased]: https://github.com/renatoromao/copilotux-modern-search/compare/v2.0.1...develop
+[2.0.1]: https://github.com/renatoromao/copilotux-modern-search/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/renatoromao/copilotux-modern-search/releases/tag/v2.0.0
