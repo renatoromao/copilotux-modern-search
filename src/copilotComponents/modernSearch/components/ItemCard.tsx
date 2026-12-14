@@ -5,6 +5,7 @@ import { Chat20Regular, DatabaseSearch20Regular, Mail20Regular, Open20Regular } 
 import type { ISearchResult } from '../models/ISearchResult';
 import { friendlyDate } from './dates';
 import type { IHostActions, IStrings } from './IModernSearchProps';
+import { rowActions, rowCompact, rowFull, rowMeta, rowSummary, rowTitle } from './sharedStyles';
 
 const useStyles = makeStyles({
   row: {
@@ -12,83 +13,33 @@ const useStyles = makeStyles({
     display: 'flex',
     alignItems: 'flex-start',
     gap: tokens.spacingHorizontalM,
-    borderRadius: tokens.borderRadiusLarge,
     ':hover .ms-item-actions': { opacity: 1 },
     ':focus-within .ms-item-actions': { opacity: 1 }
   },
-  compact: {
-    padding: `${tokens.spacingVerticalS} ${tokens.spacingHorizontalS}`,
-    ':hover': { backgroundColor: tokens.colorSubtleBackgroundHover }
-  },
-  full: {
-    padding: `${tokens.spacingVerticalM} ${tokens.spacingHorizontalL}`,
-    backgroundColor: tokens.colorNeutralBackground1,
-    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
-    ':hover': { border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke1Hover}`, backgroundColor: tokens.colorNeutralBackground1Hover }
-  },
+  compact: rowCompact,
+  full: { ...rowFull, gap: tokens.spacingHorizontalL },
   tile: {
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
+    boxSizing: 'border-box',
     width: '36px',
     height: '36px',
-    borderRadius: tokens.borderRadiusLarge,
+    borderRadius: tokens.borderRadiusMedium,
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`,
     fontSize: '20px'
   },
-  mail: { backgroundColor: tokens.colorPaletteBlueBackground2, color: tokens.colorPaletteBlueForeground2 },
-  teams: { backgroundColor: tokens.colorPaletteLavenderBackground2, color: tokens.colorPaletteLavenderForeground2 },
-  external: { backgroundColor: tokens.colorPaletteTealBackground2, color: tokens.colorPaletteTealForeground2 },
+  mail: { color: tokens.colorPaletteBlueForeground2 },
+  teams: { color: tokens.colorPaletteLavenderForeground2 },
+  external: { color: tokens.colorPaletteTealForeground2 },
   body: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0, flexGrow: 1 },
-  title: {
-    color: tokens.colorNeutralForeground1,
-    fontSize: tokens.fontSizeBase300,
-    lineHeight: tokens.lineHeightBase300,
-    fontWeight: tokens.fontWeightSemibold,
-    textDecorationLine: 'none',
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap',
-    outlineStyle: 'none',
-    ':hover': { textDecorationLine: 'underline', color: tokens.colorBrandForeground1 },
-    '::after': { content: '""', position: 'absolute', inset: 0, borderRadius: tokens.borderRadiusLarge },
-    ':focus-visible::after': { outline: `${tokens.strokeWidthThick} solid ${tokens.colorStrokeFocus2}` }
-  },
-  plainTitle: { ':hover': { textDecorationLine: 'none', color: tokens.colorNeutralForeground1 } },
+  title: rowTitle,
+  plainTitle: { ':hover': { textDecorationLine: 'none' } },
   titleFull: { fontSize: tokens.fontSizeBase400, lineHeight: tokens.lineHeightBase400 },
-  meta: {
-    color: tokens.colorNeutralForeground3,
-    fontSize: tokens.fontSizeBase200,
-    lineHeight: tokens.lineHeightBase200,
-    overflow: 'hidden',
-    textOverflow: 'ellipsis',
-    whiteSpace: 'nowrap'
-  },
-  summary: {
-    color: tokens.colorNeutralForeground2,
-    fontSize: tokens.fontSizeBase200,
-    lineHeight: tokens.lineHeightBase300,
-    display: '-webkit-box',
-    WebkitLineClamp: 2,
-    WebkitBoxOrient: 'vertical',
-    overflow: 'hidden',
-    '& mark': { backgroundColor: 'transparent', color: 'inherit', fontWeight: tokens.fontWeightSemibold }
-  },
-  actions: {
-    position: 'absolute',
-    zIndex: 1,
-    right: tokens.spacingHorizontalS,
-    top: tokens.spacingVerticalS,
-    display: 'flex',
-    padding: '2px',
-    borderRadius: tokens.borderRadiusMedium,
-    backgroundColor: tokens.colorNeutralBackground1,
-    boxShadow: tokens.shadow4,
-    opacity: 0,
-    transitionProperty: 'opacity',
-    transitionDuration: tokens.durationFaster,
-    '@media (hover: none)': { opacity: 1 }
-  }
+  meta: rowMeta,
+  summary: { ...rowSummary, '& mark': { backgroundColor: 'transparent', color: 'inherit', fontWeight: tokens.fontWeightSemibold } },
+  actions: { ...rowActions, top: tokens.spacingVerticalS }
 });
 
 export interface IItemCardProps {

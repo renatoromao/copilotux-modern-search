@@ -10,6 +10,13 @@ Download the `.sppkg` from [Releases](https://github.com/renatoromao/copilotux-m
 
 ## [Unreleased]
 
+### Changed
+
+- Quieter, more consistent look: results on one surface with hairline dividers instead of stacked cards, a frameless refiner panel, the query as a larger title without the search badge, and counts as plain numbers.
+- Selected filters, list options, layout and page number use tinted or neutral highlights, so solid blue is left for the main action.
+- File icons are outlined tiles with a coloured glyph.
+- The full-screen layout adapts to the width of the Copilot frame (container queries) instead of the browser window.
+
 ## [2.0.1] - 2026-12-13
 
 Documentation only; the package works the same as `2.0.0`.

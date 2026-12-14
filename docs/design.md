@@ -249,7 +249,7 @@ Conversation starters: "Annual report PDFs from last month", "Latest sales prese
 ## 11. UI
 
 ### Inline
-- Header: search icon, the query as the title, and the result count; filter pills below.
+- Header: the query as the title and the result count; filter pills below.
 - Top 5 results: file tile, title, site · author · relative date ("3 days ago"); people and site cards for those verticals.
 - Actions in a floating toolbar on hover or keyboard focus (always visible on touch screens).
 - Footer: "N more results" and **See all and filter**, which asks the host for full screen.
@@ -260,10 +260,19 @@ Conversation starters: "Annual report PDFs from last month", "Latest sales prese
 - **Documents · People · Sites** tabs with counts.
 - Removable filter pills and "Clear filters".
 - Refiner panel (sticky): file type pills, site and author lists with counts, date pills and a custom range.
-- Results: cards with thumbnails and highlighted text, or a table; people grid; site list.
+- Results: a list with thumbnails and highlighted text, cards, or a table; people grid; site list.
 - Preview panel on the right with Open and Summarize.
 - Numbered paging (10 documents or sites, 12 people per page); a thin progress bar while refining.
 - Empty, loading (skeleton) and error states.
+
+### Visual language
+- **One surface, few boxes.** Result rows sit on one surface separated by hairlines; the refiner panel has no frame. Borders are kept for things that are objects on their own: cards, people, the table.
+- **Type carries the hierarchy.** The query is the page title (28 px semibold in full screen); counts are muted tabular digits, not bubbles; section labels are small and muted.
+- **One loud thing per view.** Solid brand colour is for the main action (*See all and filter*, *Apply*). Selected refiners are tinted, the selected list option has a thin brand marker, the current page is a neutral highlight.
+- **Colour means file type.** File icons are neutral tiles with a coloured glyph; site initials keep SharePoint's solid tiles.
+- **Shapes:** Fluent's default rounded corners (4–6 px) for controls and 6–8 px for surfaces; no fully round pills.
+- **Layout by container, not viewport:** the component lives in a host frame, so the full-screen layout and thumbnails respond to `@container` queries. Shared row styles live in `components/sharedStyles.ts`.
+- **Motion:** short opacity and colour fades only; none with `prefers-reduced-motion`.
 
 ### General
 - Fluent UI v9 tokens only (no hard-coded colours), light and dark themes from the host.

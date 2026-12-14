@@ -38,7 +38,7 @@ export function ActiveFilters(p: IActiveFiltersProps): React.ReactElement {
           <Tag
             key={f.key}
             value={f.key}
-            shape="circular"
+            shape="rounded"
             appearance="brand"
             dismissible={!!p.onRemove}
             dismissIcon={p.onRemove ? { 'aria-label': format(p.strings.RemoveFilter, f.label) } : undefined}

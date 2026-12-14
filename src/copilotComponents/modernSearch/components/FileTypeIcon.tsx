@@ -54,31 +54,30 @@ const ICONS: Record<IconKind, [FluentIcon, FluentIcon]> = {
 };
 
 const useStyles = makeStyles({
+  // Neutral tile, colored glyph: the type reads at a glance without a wall of pastel squares.
   tile: {
     display: 'inline-flex',
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
-    borderRadius: tokens.borderRadiusLarge
+    boxSizing: 'border-box',
+    borderRadius: tokens.borderRadiusMedium,
+    backgroundColor: tokens.colorNeutralBackground1,
+    border: `${tokens.strokeWidthThin} solid ${tokens.colorNeutralStroke2}`
   },
   medium: { width: '36px', height: '36px', fontSize: '20px' },
-  large: { width: '40px', height: '40px', fontSize: '22px', borderRadius: tokens.borderRadiusXLarge },
+  large: { width: '40px', height: '40px', fontSize: '22px', borderRadius: tokens.borderRadiusLarge },
   bare: { fontSize: '16px', flexShrink: 0 },
-  pdf: { backgroundColor: tokens.colorPaletteRedBackground1, color: tokens.colorPaletteRedForeground1 },
-  word: { backgroundColor: tokens.colorBrandBackground2, color: tokens.colorBrandForeground2 },
-  excel: { backgroundColor: tokens.colorPaletteGreenBackground1, color: tokens.colorPaletteGreenForeground1 },
-  powerpoint: { backgroundColor: tokens.colorPaletteDarkOrangeBackground1, color: tokens.colorPaletteDarkOrangeForeground1 },
-  image: { backgroundColor: tokens.colorPalettePurpleBackground2, color: tokens.colorPalettePurpleForeground2 },
-  video: { backgroundColor: tokens.colorPaletteBerryBackground2, color: tokens.colorPaletteBerryForeground2 },
-  archive: { backgroundColor: tokens.colorPaletteMarigoldBackground2, color: tokens.colorPaletteMarigoldForeground2 },
-  code: { backgroundColor: tokens.colorPaletteTealBackground2, color: tokens.colorPaletteTealForeground2 },
-  page: { backgroundColor: tokens.colorPaletteCornflowerBackground2, color: tokens.colorPaletteCornflowerForeground2 },
-  neutral: { backgroundColor: tokens.colorNeutralBackground3, color: tokens.colorNeutralForeground2 },
-  pdfFg: { color: tokens.colorPaletteRedForeground1 },
-  wordFg: { color: tokens.colorPaletteBlueForeground2 },
-  excelFg: { color: tokens.colorPaletteGreenForeground1 },
-  powerpointFg: { color: tokens.colorPaletteDarkOrangeForeground1 },
-  neutralFg: { color: tokens.colorNeutralForeground3 }
+  pdf: { color: tokens.colorPaletteRedForeground1 },
+  word: { color: tokens.colorPaletteBlueForeground2 },
+  excel: { color: tokens.colorPaletteGreenForeground1 },
+  powerpoint: { color: tokens.colorPaletteDarkOrangeForeground1 },
+  image: { color: tokens.colorPalettePurpleForeground2 },
+  video: { color: tokens.colorPaletteBerryForeground2 },
+  archive: { color: tokens.colorPaletteMarigoldForeground2 },
+  code: { color: tokens.colorPaletteTealForeground2 },
+  page: { color: tokens.colorPaletteCornflowerForeground2 },
+  neutral: { color: tokens.colorNeutralForeground3 }
 });
 
 export function fileKind(fileType: string): IconKind {
@@ -87,7 +86,7 @@ export function fileKind(fileType: string): IconKind {
 
 export interface IFileTypeIconProps {
   fileType: string;
-  /** tile = colored square (result rows); bare = small colored glyph (refiner chips). */
+  /** tile = outlined square (result rows); bare = small colored glyph (refiner chips). */
   variant?: 'tile' | 'bare';
   size?: 'medium' | 'large';
 }
@@ -96,18 +95,11 @@ export function FileTypeIcon(props: IFileTypeIconProps): React.ReactElement {
   const styles = useStyles();
   const kind: IconKind = fileKind(props.fileType);
   const [Small, Regular] = ICONS[kind];
+  const color: string = kind === 'other' || kind === 'text' ? styles.neutral : styles[kind];
 
   if (props.variant === 'bare') {
-    const fg: string =
-      kind === 'pdf' ? styles.pdfFg
-        : kind === 'word' ? styles.wordFg
-          : kind === 'excel' ? styles.excelFg
-            : kind === 'powerpoint' ? styles.powerpointFg
-              : styles.neutralFg;
-    return <Small className={mergeClasses(styles.bare, fg)} aria-hidden="true" />;
+    return <Small className={mergeClasses(styles.bare, color)} aria-hidden="true" />;
   }
-
-  const color: string = kind === 'other' || kind === 'text' ? styles.neutral : styles[kind];
   return (
     <span className={mergeClasses(styles.tile, props.size === 'large' ? styles.large : styles.medium, color)} aria-hidden="true">
       <Regular />
