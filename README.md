@@ -200,13 +200,24 @@ These could not be verified without a tenant and are the first things to look at
 - **People** search needs the `People.Read` permission approved.
 - Clipboard access inside the Copilot iframe (there is a fallback, and the card shows "Couldn't copy" if both fail).
 
+## Contributing
+
+Contributions are welcome: bug reports, ideas and pull requests. Read [CONTRIBUTING.md](CONTRIBUTING.md) first. In short:
+
+1. Open an [issue](https://github.com/renatoromao/copilotux-modern-search/issues) for bugs, or to discuss a larger change before starting it.
+2. Fork the repository and branch from `develop` (`feature/<short-name>`).
+3. Run `npm test` and `npm run preview` to check your change; no tenant is needed for UI work.
+4. Open the pull request to `develop`, not `main`, with a line under `[Unreleased]` in the [changelog](CHANGELOG.md).
+
+`main` holds only released versions. How releases are made: [docs/releasing.md](docs/releasing.md).
+
 ## Privacy
 
 The component runs inside your Microsoft 365 tenant. It calls only Microsoft Graph, with the signed-in user's delegated permissions, so people see only the documents they already have access to. It has no back end and sends no data outside the tenant.
 
 ## License
 
-No license has been chosen yet. All rights reserved by the author until one is added.
+[MIT](LICENSE). You can use, change and redistribute it, including commercially, as long as the copyright notice stays with the code.
 
 ## Author
 

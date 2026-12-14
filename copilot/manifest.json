@@ -1,7 +1,7 @@
 {
   "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.29/MicrosoftTeams.schema.json",
   "manifestVersion": "1.29",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "id": "f27a51ba-0394-4378-94fa-f4d4f7a904ce",
   "developer": {
     "name": "Renato Romão",
